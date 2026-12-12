@@ -2,8 +2,12 @@
 
 import argparse
 from collections import Counter, defaultdict
+import csv
 import hashlib
+from io import StringIO
+from itertools import product
 import json
+import math
 from pathlib import Path
 import re
 import stat
@@ -15,6 +19,18 @@ ROOT = Path(__file__).resolve().parents[2]
 INDEX = "docs/metadata/index.json"
 SCHEMA = "docs/metadata/schema.json"
 HISTORY = "docs/evidence/ci.json"
+NATIVE = "docs/evidence/native.csv"
+SIZES = "docs/evidence/sizes.csv"
+REGISTRY = "docs/evidence/registry.csv"
+MEASUREMENTS = {
+    NATIVE: "stage,platform,mode,operation,n,elapsed_us",
+    SIZES: "stage,platform,mode,type,bytes",
+    REGISTRY: "stage,platform,mode,contracts,operation,n,mean_ns,scalar_allocations_total",
+}
+HISTORICAL_SERIES = {
+    NATIVE: ("010", "read_os read_cpu read_memory read_uptime read_hostname read_info"),
+    SIZES: ("009", "OsInfo CpuInfo MemoryInfo SystemInfo Result<SystemInfo>"),
+}
 BOUNDS = {
     "DD001": (5, 5, 3, 3, 3, 3, 3, 3),
     "DD002": (4, 6, 6, 5),
@@ -199,6 +215,54 @@ class Audit:
             self.issue("json", str(exc), path, getattr(exc, "lineno", None))
             return None
 
+    def measurements(self, path):
+        header = MEASUREMENTS[path].split(",")
+        reader = csv.reader(StringIO(self.read(path)), strict=True)
+        seen = set()
+        try:
+            if next(reader, None) != header:
+                self.issue("csv-header", f"Expected {MEASUREMENTS[path]}", path, 1)
+                return
+            for row in reader:
+                line = reader.line_num
+                if len(row) != len(header):
+                    self.issue("csv-width", f"Expected {len(header)} fields", path, line)
+                    continue
+                fields = dict(zip(header, row))
+                key = tuple(row[:5 if path == REGISTRY else 4])
+                if key in seen:
+                    self.issue("csv-duplicate", f"Repeated observation {key}", path, line)
+                seen.add(key)
+                for name, value in fields.items():
+                    if name in ("bytes", "n"):
+                        valid = re.fullmatch(r"[1-9][0-9]*", value)
+                    elif name in ("contracts", "scalar_allocations_total"):
+                        control = name == "contracts" and fields["operation"] == "control"
+                        valid = (control and value == "") or re.fullmatch(r"0|[1-9][0-9]*", value)
+                    elif name in ("elapsed_us", "mean_ns"):
+                        try:
+                            duration = float(value)
+                            valid = math.isfinite(duration) and duration >= 0
+                        except ValueError:
+                            valid = False
+                    else:
+                        valid = value and value == value.strip()
+                    if not valid:
+                        self.issue("csv-value", f"Invalid {name}", path, line)
+        except csv.Error as exc:
+            self.issue("csv-format", str(exc), path, reader.line_num)
+            return
+        if not seen:
+            self.issue("csv-empty", "Expected measurement rows", path)
+        if path in HISTORICAL_SERIES:
+            stage, names = HISTORICAL_SERIES[path]
+            expected = set(product([stage], ["windows", "fedora"], ["Debug", "Release"],
+                                   names.split()))
+            actual = {key for key in seen if key[0] == stage}
+            for key in sorted(expected ^ actual):
+                reason = "Missing" if key in expected else "Unexpected"
+                self.issue("csv-coverage", f"{reason} observation {key}", path)
+
     def scan(self):
         pending = [self.root]
         while pending:
@@ -221,6 +285,8 @@ class Audit:
                     self.markdown(path)
                 elif item.suffix == ".json" and path not in (SCHEMA, INDEX, HISTORY):
                     self.data(path)
+                elif path in MEASUREMENTS:
+                    self.measurements(path)
                 elif item.suffix in (".csv", ".svg"):
                     self.read(path)
         inbound = set()

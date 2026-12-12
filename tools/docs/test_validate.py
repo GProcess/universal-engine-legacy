@@ -11,6 +11,66 @@ from unittest.mock import patch
 import validate as v
 
 
+class MeasurementTests(unittest.TestCase):
+    @staticmethod
+    def rules(path, *rows):
+        with TemporaryDirectory() as temp:
+            file = Path(temp) / path
+            file.parent.mkdir(parents=True)
+            file.write_text("\n".join(rows), encoding="utf-8")
+            audit = v.Audit(Path(temp))
+            audit.scan()
+            return {d["rule"] for d in audit.diagnostics}
+
+    def test_empty_and_malformed(self):
+        for path, header in v.MEASUREMENTS.items():
+            with self.subTest(path=path):
+                self.assertIn("csv-header", self.rules(path, ""))
+                self.assertIn("csv-header", self.rules(path, header + ",extra"))
+                self.assertIn("csv-empty", self.rules(path, header))
+                self.assertIn("csv-width", self.rules(path, header, "short,row"))
+                self.assertIn("csv-format", self.rules(path, header, '"unterminated'))
+
+    def test_historical_keys(self):
+        for path, stage, names, values in [
+            (v.NATIVE, "010", "read_os read_cpu read_memory read_uptime read_hostname read_info",
+             "1,0.5"),
+            (v.SIZES, "009", "OsInfo CpuInfo MemoryInfo SystemInfo Result<SystemInfo>", "24"),
+        ]:
+            with self.subTest(path=path):
+                header = v.MEASUREMENTS[path]
+                rows = [f"{stage},{os},{mode},{name},{values}"
+                        for os in ("windows", "fedora") for mode in ("Debug", "Release")
+                        for name in names.split()]
+                future = rows[0].replace(stage, "future", 1)
+                self.assertFalse(self.rules(path, header, *rows, future))
+                self.assertEqual(self.rules(path, header, *rows[:-1]), {"csv-coverage"})
+                rows[-1] = rows[0].rsplit(",", 1)[0] + ",42"
+                self.assertEqual(self.rules(path, header, *rows), {"csv-coverage", "csv-duplicate"})
+
+    def test_invalid_values(self):
+        for path, row in [
+            (v.SIZES, "new,windows,Debug,OsInfo,0"),
+            (v.NATIVE, "new,fedora,Debug,read_cpu,-1,1.5"),
+            (v.NATIVE, "new,fedora,Debug,read_cpu,1,nan"),
+            (v.REGISTRY, "new,windows,Debug,1,warm,0,1.5,0"),
+            (v.REGISTRY, "new,windows,Debug,1,warm,1,-1,0"),
+            (v.REGISTRY, "new,windows,Debug,1,warm,1,inf,0"),
+            (v.REGISTRY, "new,windows,Debug,,warm,1,0,0"),
+            (v.REGISTRY, "new,windows,Debug,1,warm,1,0,-1"),
+        ]:
+            with self.subTest(row=row):
+                self.assertIn("csv-value", self.rules(path, v.MEASUREMENTS[path], row))
+
+    def test_registry_counts_and_scale(self):
+        rows = [v.MEASUREMENTS[v.REGISTRY], "new,fedora,Release,,control,10,0,1",
+                "new,fedora,Release,0,construct,50,1.0,0",
+                "new,fedora,Release,4096,construct,5,1.38e+06,35"]
+        self.assertFalse(self.rules(v.REGISTRY, *rows))
+        self.assertEqual(self.rules(v.REGISTRY, *rows, "new,fedora,Release,4096,construct,6,2,0"),
+                         {"csv-duplicate"})
+
+
 class DocumentationTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()

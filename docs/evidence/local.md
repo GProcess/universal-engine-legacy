@@ -1,7 +1,8 @@
 # Task 012.1 local verification
 
-Working tree based on integrated PR #8, engine 0.0.1. These are local observations.
-Integration, independent review and the new hosted job remain pending.
+The original local checkpoint used a working tree based on integrated PR #8, engine 0.0.1.
+At that checkpoint integration, independent review and the new hosted job were pending.
+See [branch verification](#branch-verification) for the subsequent run.
 
 ## Build and examples
 
@@ -61,3 +62,25 @@ sources. The final index resolved 332 nodes across 46 Markdown documents.
 During development, comparison of visible traces with metadata caught a missing
 contender case link and incomplete local evidence links. Restoring those links cleared the
 findings. Mapping completeness says nothing about exhaustive behavioral coverage.
+
+## Branch verification
+
+The reported [branch run #29](https://github.com/GProcess/universal-engine/actions/runs/49013260779)
+at `b266ed447426b620641ca8bf285c3f0531ecf540` passed four build jobs with 84 CTest
+executions and the documentation job with 20 Python tests. This run predates the CSV
+checks. PR and post-merge results remain pending.
+
+## Local evidence correction
+
+The working tree based on the branch revision above updates DOC001-G1 through G3 and
+DOC001-H2. Review compared the recovered observations by key, value and unit with the
+local reports and checked that existing rows and the integrated job ledger survived.
+The scanner previously accepted empty decoded measurement files. Substituting empty
+content for each of the three CSVs in memory now produces a `csv-header` error.
+
+Using the [offline commands](../metadata/README.md) with the Python versions above,
+Windows and Fedora WSL each passed 24 tests and the [six round trips](#reproduce-the-trace-review).
+All 111 tracked inputs matched by SHA-256 on the temporary Fedora copy. Human and parsed
+JSON reports agreed on zero errors and the same two cautions. Valid input, an unknown
+lookup ID and an invalid format exited 0, 1 and 2 respectively. This documentation and
+Python check included no new C++ builds or performance measurements.

@@ -25,34 +25,93 @@ and `ctest --preset debug`, then repeat with `release`. These are historical res
 runners. Exact images, hardware, flags beyond presets and power settings are unknown here.
 Feature heads, local trees and synthetic PR merges are excluded from these totals.
 
-[Task 012.1 checks](local.md) describe the separate documentation working tree.
+[Task 012.1 checks](local.md) cover the documentation working tree and its later branch run.
+
+## Other CI observations
+
+Earlier project reports supply this context. Only push runs in the [integration table](#integration)
+count toward the 280. For PR #1 the [catalog](../capabilities.md#current-capabilities) records
+runs #3 and #4. Run #4 took 1.67, 0.11, 0.08 and 0.20 CTest seconds in Windows Debug,
+Windows Release, Ubuntu Debug and Ubuntu Release order. PR #2
+[run #6](https://github.com/GProcess/universal-engine/actions/runs/48887580766) passed 5/5
+in each job in 0.35, 0.08, 0.08 and 0.10 seconds in the same order. No times for #3 or
+checkout SHAs for these three runs were supplied.
+
+For Task 012 the initial head `7cb90a033fe4ae89561c7fcfe774e5142ad24d75` preceded the
+[corrected branch](#task-012) tested by #26. Run #27 tested synthetic merge
+`006be12c9e15df6d8ea1a0a9a73bd8851d01cb40`. Each job below passed 21/21.
+Together with #28 that makes 252 passes in 12 jobs. Only #28 tested the integrated revision.
+
+| Run | Ubuntu Debug | Ubuntu Release | Windows Debug | Windows Release |
+| --- | --- | --- | --- | --- |
+| [#26](https://github.com/GProcess/universal-engine/actions/runs/49001226107) | [150718196180](https://github.com/GProcess/universal-engine/actions/runs/49001226107/job/150718196180) | [150718196347](https://github.com/GProcess/universal-engine/actions/runs/49001226107/job/150718196347) | [150718196419](https://github.com/GProcess/universal-engine/actions/runs/49001226107/job/150718196419) | [150718196462](https://github.com/GProcess/universal-engine/actions/runs/49001226107/job/150718196462) |
+| [#27](https://github.com/GProcess/universal-engine/actions/runs/49001406044) | [150718785992](https://github.com/GProcess/universal-engine/actions/runs/49001406044/job/150718785992) | [150718785913](https://github.com/GProcess/universal-engine/actions/runs/49001406044/job/150718785913) | [150718786010](https://github.com/GProcess/universal-engine/actions/runs/49001406044/job/150718786010) | [150718785713](https://github.com/GProcess/universal-engine/actions/runs/49001406044/job/150718785713) |
 
 ## Local history
 
-Contemporary task reports for engine 0.0.1 supply the observations below. Use the same
+The observations below come from owner-supplied local implementation reports for engine
+0.0.1 and the logs identified under [measurement series](#measurement-series). Use the same
 [build steps](../guides/start.md) and `ctest --preset debug -V -R '^error'` or the suite
 patterns below to inspect current behavior. Commands here are reproduction paths. Exact
 original command lines, measured tree hashes, machine specifications, load, power and
-additional flags are unknown unless specifically recorded. Local means Windows x64 MSVC 19.51
-and Fedora WSL x64 GCC 16.2.1, Debug and Release, subject to the narrower scopes below.
-[Sizes in bytes](sizes.csv) are object layouts per build, including inline storage, excluding
-heap payloads. Treat each layout as one observation. They establish no ABI guarantee.
+additional flags are unknown unless specifically recorded.
+
+Tasks 008–012 used Windows x64 with MSVC 19.51.36260 and Fedora WSL x64 with GCC 16.2.1
+in Debug and Release. Tasks 009–012 specify Fedora 44, CMake 4.2.3 on Windows and 4.3.0
+on Fedora, and Ninja 1.13.2 on both. [Sizes in bytes](sizes.csv) record one `sizeof`
+observation per layout and build, including inline storage and excluding heap payloads.
+They establish no ABI guarantee.
+
+### Earlier checks
+
+On Windows, Tasks 002 and 004 reported 3/3 and 5/5 tests respectively per configuration.
+Task 007.1 initially passed 5/5 in both Debug and Release at 0.27 CTest seconds each.
+It recorded 159 link and anchor checks and 12 static diagrams. Five corrections affected
+52 references, left six targets unchanged and retained 5/5 per configuration. Local visual
+rendering remained unchecked.
+
+Reported SHA-256 comparisons counted source paths across hosts. These counts cannot
+reconstruct the unstaged trees. Documentation counts describe static checks only.
+
+| Task | Paths compared | Documentation checks |
+| --- | ---: | --- |
+| 008 | 51 | 60 references, then 16 affected references |
+| 009 | 55 | 83 references |
+| 010 | 65 | 101 references and 14 authoritative sources |
+| 011 | 74 | 101 links and 41 anchors |
+| 012 | 87 | 133 links, 57 anchors and 12 diagrams |
 
 ## Task 008
 
-After controlled allocation failure exposed a partially overwritten assignment destination,
-copy before replacement preserved both errors and allowed retry.
-[check_failed_copy_assignment](../../tests/error_allocation_test.cpp) tests the strong
-guarantee. The probe observes ordinary scalar new on the current thread only. The combined
-Result size row applies separately to void, int and unique_ptr of int.
+Fedora first used Unix Makefiles, then both original presets with Ninja 1.13.2 and
+CMake 4.3.0. Each of the four final Ninja configurations passed 7/7 plus 2/2 focused tests.
+The [sizes](sizes.csv) held before and after the correction. The combined Result row
+applies separately to void, int and unique_ptr of int.
+
+The [allocation probe](../../tests/error_allocation_test.cpp) observed ordinary scalar
+new on the current thread only. Its positive control counted two allocations on Windows
+Debug and one elsewhere. Minimal construction, move construction and move assignment
+each recorded zero with and without native detail. The synthetic values exercised no
+native acquisition. The report identified a separate MSVC Debug risk for populated text.
+An iterator bookkeeping allocation failure during a `noexcept` move could terminate the process.
+
+Injected failures targeted requests of 2,064 B on Windows and 2,049 B on Fedora. Both
+diagnostic attachments returned false, preserving prior state and allowing retry. Copy
+assignment propagated the exception. Before correction the destination combined the source
+error code and native detail with its old operation. The fix copies before replacing the
+destination. `check_failed_copy_assignment` confirmed that both objects survived, retry
+succeeded and alias self-assignment was safe.
+
 [check_names](../../tests/error_test.cpp) tests current names. Inspection of
 [src/error.cpp](../../src/error.cpp) at PRs #4, #7 and #8 confirmed nine, then ten
 (including invalid_state), then twelve (adding not_found and ambiguous).
 
 ## Task 009
 
-The simulated [check_all_masks](../../tests/system_provider_test.cpp) expects and reported
-one complete report, 30 partial and one original OS failure per configuration.
+All four configurations passed 8/8. The [layout observations](sizes.csv) include the
+three section types, SystemInfo and its Result. In each provider test, the simulated
+[check_all_masks](../../tests/system_provider_test.cpp) exercised all 32 masks and found
+one complete report, 30 partial reports and one original OS failure.
 `check_repeated_reads` accepts absent model, version and core count, then fails the CPU
 section on a simulated retrieval error. `check_invalid_measurements` rejects out-of-range
 values even when a provider skips validation. Use `-R system_provider`.
@@ -60,19 +119,41 @@ Clock bounds permit zero elapsed time. No acquisition or authorization was teste
 
 ## Task 010
 
-Windows build 26300 and Fedora 44 WSL ran real reads. [Release samples](native.csv) use
-one steady-clock aggregate observation per host in microseconds. Use `-R system_native`.
+Windows build 26300 and Fedora 44 WSL ran real reads. The [24 native samples](native.csv)
+record one steady-clock observation in microseconds per method and configuration.
+`read_X` corresponds to the suite label `system.X.read`. The suite timed `read_info`
+independently of the five direct calls. These single samples establish no distribution.
+Separate CTest elapsed times were 0.42 s and 1.24 s on Windows and 0.13 s and 0.10 s
+on Fedora, in Debug then Release order.
+
+AUTO and ON passed 10/10 and OFF passed 8/8. Invalid mode input was rejected. The x86
+compile-only check rejected ON and omitted native in AUTO. Windows Generic simulation
+stopped at compiler detection. After an initial uptime failure, the
+[Windows adapter](../../src/native_system/windows.cpp) checked the already-loaded KernelBase
+when Kernel32 lacked QueryInterruptTime. The subsequent success leaves the exact fallback
+path unconfirmed. Use `-R system_native`.
 [Integration](../../tests/native_system/integration.cpp) requires five valid successes
 and a complete report. [Windows helpers](../../tests/native_system/windows.cpp) cover
-encoding, architecture inputs, groups and sizing. [Linux helpers](../../tests/native_system/linux.cpp)
-exercise sparse topology, inconsistent inputs, file errors, precedence and budgets.
+encoding, architecture inputs, simulated multi-group records and sizing.
+[Linux helpers](../../tests/native_system/linux.cpp) exercise sparse topology, simulated
+inconsistencies, file errors, precedence and budgets.
 Synthetic cases are platform-specific. Actual emulation, wider hardware, suspend transitions
 and deterministic Windows uptime API fallback remain unverified.
 
 ## Task 011
 
-Reported 80/80 executions across both hosts in Debug and Release AUTO and Debug OFF,
-plus 60 concurrency repetitions. Use `-R runtime_`. [Controlled time](../../tests/runtime/deadline.cpp)
+Both hosts together reported 80/80 executions plus 60 concurrency repetitions.
+The four Runtime suites also passed verbose reruns. Both documented examples compiled
+on each host. Tests used controlled components, real threads, real and controlled expiry
+and injected faults. Integrity-compromising termination paths received inspection only.
+
+| Configuration | Passed per host | Windows CTest s | Fedora CTest s |
+| --- | ---: | ---: | ---: |
+| Debug AUTO | 14/14 | 0.69 | 0.13 |
+| Release AUTO | 14/14 | 0.74 | 0.08 |
+| Debug OFF | 12/12 | 1.02 | 0.07 |
+
+Use `-R runtime_`. [Controlled time](../../tests/runtime/deadline.cpp)
 exercises shared expiry and rollback. [Allocation failure](../../tests/runtime/allocation.cpp)
 preserves retained detail through a failed diagnostic copy and retry.
 At PR #8, [optional_failure](../../tests/runtime/lifecycle.cpp) checks degraded startup,
@@ -83,17 +164,19 @@ Noncooperative components can still block indefinitely.
 
 ## Task 012
 
-Use `-R registry_`. The initial local report on an unstaged tree based on PR #7 recorded
-21, 21 and 18 passes per host in Debug AUTO, Release AUTO and Debug OFF. Ten extra runs
-each of registry_concurrency and registry_stop per host exercised scheduling. The corrected
-review report associated with feature head `5af0459472e06d5a1406156955f99ffeceaaf14e`
-also records 120/120 plus 40 focused repetitions. Keep the reports separate. Overlap and
+Use `-R registry_`. The initial report concerns an unstaged tree based on PR #7. AUTO
+returned complete native aggregates after one lazy activation. OFF omitted native targets.
+The corrective review was associated with head `5af0459472e06d5a1406156955f99ffeceaaf14e`.
+Each stage recorded 120/120 executions plus 40 focused repetitions, ten Release reruns
+each of registry_concurrency and registry_stop per host. Keep the reports separate. Overlap and
 exact measured trees cannot be reconstructed. The original review visually inspected both
 registry diagrams on GitHub. Corrections left their sources unchanged.
 
 ### R1
 
-[Shared activation](../design/DD005.md#dd005-h1) needed consistent failure filtering.
+[Shared activation](../design/DD005.md#dd005-h1) initially returned `unsupported` to the
+initiator and `unavailable` to a waiter. After correction all 16 authorized participants
+received sanitized `unsupported` in the shared failure case.
 [contenders and restricted_waiters](../../tests/registry/concurrency.cpp) check one factory,
 no reads on failure, stripped text and native detail, `unsupported` for entitled participants,
 `unavailable` for filtered and late callers and `permission_denied` after member revocation.
@@ -111,38 +194,43 @@ one deadline and one destruction. Size changes are in the initial and review row
 
 ### R3
 
-A throwing final transfer or fallible projection could undermine committed results.
-[Compile-time assertions](../../tests/registry/composition.cpp) exclude both contract shapes.
+Review reproduced a throwing final transfer and disclosure of private text.
+[Compile-time assertions](../../tests/registry/composition.cpp) now reject throwing final
+transfers and fallible projections.
 The resolution case separately tests uniform denial with or without a hidden sibling,
 ambiguity even with a disabled or failed sibling and exact selection. These controlled
 policies provide no production security qualification.
 
-### Initial run durations
+<a id="initial-run-durations"></a>
 
-The initial verification report recorded these durations in seconds. Each row represents
-the first CTest run for that build. Elapsed includes configure, build and that run.
-Windows built incrementally. Fedora used a fresh native copy. Further verbose, stress
-and measurement runs are excluded. These figures describe verification work only.
+### Run durations
 
-| Host | Configuration | CTest | Elapsed |
-| --- | --- | ---: | ---: |
-| Windows | Debug AUTO | 2.56 | 9.78 |
-| Windows | Release AUTO | 2.59 | 10.28 |
-| Windows | Debug OFF | 2.40 | 7.63 |
-| Fedora | Debug AUTO | 0.33 | 12.23 |
-| Fedora | Release AUTO | 0.29 | 15.39 |
-| Fedora | Debug OFF | 0.28 | 11.48 |
+Elapsed seconds include configure, build and the first CTest run for each stage.
+Only the initial report gives separate CTest seconds. Its Windows builds were incremental
+and Fedora used a fresh native copy. Further verbose, stress and measurement runs are
+excluded. These figures describe verification work only.
+
+| Host | Configuration | Passed per stage | Initial CTest s | Initial elapsed s | Corrected elapsed s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows | Debug AUTO | 21/21 | 2.56 | 9.78 | 3.77 |
+| Windows | Release AUTO | 21/21 | 2.59 | 10.28 | 12.67 |
+| Windows | Debug OFF | 18/18 | 2.40 | 7.63 | 34.12 |
+| Fedora | Debug AUTO | 21/21 | 0.33 | 12.23 | 15.01 |
+| Fedora | Release AUTO | 21/21 | 0.29 | 15.39 | 30.33 |
+| Fedora | Debug OFF | 18/18 | 0.28 | 11.48 | 11.70 |
 
 ### Measurement series
 
-[Registry observations](registry.csv) preserve displayed means and total ordinary scalar
-allocations. Early, initial and review distinguish preliminary logs, the pre-correction
-verification series and separate corrective review logs. Windows 11 and Fedora 44 WSL used
-Ninja 1.13.2 and CMake 4.2.3 and 4.3.0 respectively for initial verification.
+The 216 [registry observations](registry.csv) preserve displayed means in nanoseconds
+and total ordinary scalar allocations. Early, initial and review distinguish preliminary
+logs, the pre-correction verification series and separate corrective review logs, each
+with 72 observations. Initial verification used Windows 11 and Fedora 44 WSL.
 Select `initial`, Release for the original report. Round ns to two decimals or divide
 construction ns by one million and round to two decimals for the reported ms.
-Review logs include additional timings, without re-establishing the earlier latency figures.
-Review warm counts were zero with nonzero control counts. Raw individual samples are absent.
+Recovered means include Debug and intermediate contract counts. Individual raw samples
+are absent. Review timings do not re-establish the earlier latency figures. Both initial
+and corrected stages recorded zero allocations across 50,000 warm invocations per
+measured build, with nonzero positive controls.
 
 After an AUTO build run `build/release/universal_registry_allocation_tests --measure`
 (add `.exe` on Windows). [benchmarks](../../tests/registry/allocation.cpp) uses steady-clock

@@ -73,6 +73,19 @@ It compares the index vocabulary with the schema. The PR #2–8 subset is pinned
 of sorted-key JSON and reconciled with task SHAs, unique jobs and execution counts. Append
 new runs separately. The tool does not interpret general JSON Schema or retrieve resources.
 
+For the three [measurement tables](../evidence/README.md#local-history), the validator
+requires the exact ordered headers, at least one data row, consistent widths and unique
+keys. Each key combines stage, platform and mode with the type for [sizes](../evidence/sizes.csv)
+or the operation for [native reads](../evidence/native.csv). [Registry](../evidence/registry.csv)
+keys also include the contract count. A control may leave that count blank.
+Counts and bytes use unsigned decimal integers. Sample counts and sizes must be positive.
+Durations must be finite and nonnegative. Scientific notation is valid.
+
+Stage 009 in sizes and stage 010 in native reads require their exact type and operation
+sets across Windows and Fedora, Debug and Release. Use a distinct stage for a new series.
+Other CSV files receive UTF-8 checks only. Compare values, units and measurement methods
+with the source reports during review. Structural checks cannot establish their accuracy.
+
 Use ATX headings, one-line inline links and images with descriptive alternatives, backtick
 code spans and matching backtick or tilde fences. Local fragments use lowercase heading text
 with letters, marks, digits, underscores and hyphens retained, spaces converted to hyphens
