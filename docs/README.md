@@ -45,3 +45,8 @@ flowchart TD
 Follow [DD006](design/DD006.md) through the [planned daemon](security/architecture.md#official-daemon)
 to [approval gates](security/verification.md) and [local evidence](evidence/security.md).
 Use [catalog status](capabilities.md) to check what exists today.
+
+For the local slice follow the [18 technical decisions](design/013.1.md), the
+[host contract](security/authorization.md#portable-policy-contract) and the
+[simulated tests and measurements](evidence/policy.md). The [integrated specification](evidence/README.md#push-35)
+predates these tests.

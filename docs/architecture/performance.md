@@ -74,3 +74,7 @@ CPU, wakeups, Working Set or RSS, binary, installation and data sizes. Publish r
 OS/architecture, hardware, compiler, flags, features, security profile, storage and sync
 method, workload, concurrency, warm-up, sample counts, windows and method. CI durations
 cannot qualify latency. Require measurements and owner review before binding thresholds.
+
+[Task 013.1 observations](../evidence/policy.md#measurements) separate construction,
+context cycling, decision costs and warm DD005 dispatch. The [text budget](../security/authorization.md#resource-accounting)
+counts logical bytes independently of object layout and temporary allocations.

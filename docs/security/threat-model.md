@@ -94,3 +94,14 @@ is independent of UAC, Norton remains unverified and system desktop imitation is
 Exclude compromised firmware, hardware, kernels and privileged administrators from
 confinement claims. Bound abuse without promising availability. Review [risks](../design/DD006.md#risk-crosswalk)
 and [storage faults](audit.md) before exposure.
+
+## Portable policy boundary
+
+The [local adapter](authorization.md#portable-policy-contract) confines simulated issuance
+to trusted fixtures. A forged structural value, foreign Caller, retired lease or incomplete
+scope must confer no access. Keep borrowed references within the host and include hidden
+siblings in composition review. Immutable reviewed metadata cannot constrain compromised
+factory code or detect native identity changes. A client retaining a lease can delay slot
+reuse. Bound client work separately and release references promptly. An invalidation can
+still follow the last successful check before dispatch or disclosure. Keep production
+exposure closed pending the [remaining gates](verification.md).

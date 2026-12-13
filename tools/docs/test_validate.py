@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import validate as v
 
+POLICY_IDS = v.EXPECTED["013.1"]
 SECURITY_IDS = v.EXPECTED["DD006"]
 
 
@@ -71,6 +72,38 @@ class MeasurementTests(unittest.TestCase):
         self.assertFalse(self.rules(v.REGISTRY, *rows))
         self.assertEqual(self.rules(v.REGISTRY, *rows, "new,fedora,Release,4096,construct,6,2,0"),
                          {"csv-duplicate"})
+
+
+class AggregateTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads((v.ROOT / v.HISTORY).read_text(encoding="utf-8"))
+
+    def issues(self, rows, wrong_revision=None):
+        audit = v.Audit(v.ROOT)
+        for row in self.rows:
+            audit.nodes["task-" + row["task"]] = dict(
+                revision="invalid" if wrong_revision == row["pr"] else row["sha"])
+        with patch.object(audit, "data", return_value=rows):
+            audit.history()
+        return [item["rule"] for item in audit.diagnostics]
+
+    def test_summaries(self):
+        self.assertEqual(self.issues(self.rows), ["history-gap"])
+        for pr in (9, 10):
+            row = next(r for r in self.rows if r["pr"] == pr)
+            rest = [r for r in self.rows if r is not row]
+            self.assertIn("history", self.issues(rest))
+            self.assertIn("history", self.issues(self.rows + [row]))
+            self.assertIn("history", self.issues(rest + [dict(row, documentation={})]))
+            self.assertIn("revision", self.issues(self.rows, pr))
+
+    def test_repeated_job(self):
+        for row in self.rows:
+            if row["pr"] not in (9, 10):
+                continue
+            for job in (row["documentation"], row["jobs"][0]):
+                extra = dict(self.rows[0], pr=11, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
+                self.assertIn("history", self.issues(self.rows + [extra]))
 
 
 class DocumentationTests(unittest.TestCase):
@@ -152,6 +185,46 @@ class DocumentationTests(unittest.TestCase):
         self.put(path, "\n".join(entries))
         self.put("README.md", "[Design](" + self.path + ") [Security](" + path + ")")
         v.EXPECTED["DD006"] = SECURITY_IDS
+
+    def policy_cycle(self):
+        path = "docs/design/013.1.md"
+        self.nodes.append(dict(self.nodes[0], id="013.1", target=path))
+        entries = []
+        for group, count in (("A", 10), ("B", 8)):
+            for n in range(1, count + 1):
+                key = f"013.1-{group}{n}"
+                self.nodes.append(dict(self.first, id=key, cycle="013.1", defined_by=["013.1"],
+                                       target=path + "#" + key.lower()))
+                entries.append(f'<a id="{key.lower()}"></a>\n### {key} · Policy\n'
+                               '[proof](../../README.md) [exercise](../../suite.cpp) `exercise`')
+        self.put(path, "\n".join(entries))
+        self.put("README.md", "[Design](" + self.path + ") [Policy](" + path + ")")
+        v.EXPECTED["013.1"] = POLICY_IDS
+        return path, entries
+
+    def test_policy_definitions(self):
+        path, entries = self.policy_cycle()
+        report = self.audit("013.1-B8")
+        self.assertEqual(report["totals"]["errors"], 0, report)
+        self.assertEqual(report["cycles"]["013.1"]["defined"], 18)
+        self.put(path, "\n".join(entries[:-1]))
+        self.expect("manifest")
+        self.put(path, "\n".join(entries + [entries[-1].replace("B8", "B9")]))
+        self.expect("manifest")
+        self.put(path, "\n".join(entries + [entries[-1]]))
+        self.expect("multiplicity")
+
+    def test_policy_index(self):
+        self.policy_cycle()
+        last = self.nodes.pop()
+        self.expect("manifest")
+        self.nodes.extend([last, dict(last, id="013.1-A11")])
+        self.expect("manifest")
+        self.nodes[-1] = last
+        self.expect("duplicate-id")
+        self.nodes.pop()
+        last["related_to"] = ["DD001-A1"]
+        self.expect("trace")
 
     def test_security_trace(self):
         self.security_cycle()

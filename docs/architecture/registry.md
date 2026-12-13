@@ -285,3 +285,9 @@ The [DD006 owner matrix](../security/authorization.md#policy-and-owner-matrix) a
 [joint commitment](../security/authorization.md#commitment-order) are planned daemon
 requirements. The current trusted callback and Runtime checks provide no joint revocation
 point. Preserve separate visibility, activation, aggregate and disclosure checks.
+
+The [portable adapter](../security/authorization.md#portable-policy-contract) shares the
+[identifier parser](../../src/identifier.hpp). A private [composition review](../../src/security_policy.cpp)
+checks assembly metadata and detaches binding storage before transfer. Public DD005 signatures,
+limits, reservation order, stop and activation rules remain unchanged. Trusted hosts can
+continue to supply their own Authority without linking Security.

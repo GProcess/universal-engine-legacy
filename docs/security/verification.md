@@ -1,16 +1,20 @@
 # Security implementation gates
 
 [DD006 H1](../design/DD006.md#dd006-h1) requires owner resolution before each affected
-implementation. All recommendations below are open. Use the [sequence](../../ROADMAP.md#security-sequence)
+implementation. The remaining recommendations below are open. Use the [sequence](../../ROADMAP.md#security-sequence)
 and [invariants](../design/DD006.md#invariants) together. Short IDs refer to DD006.
+
+The owner accepted [013.1 A1–A10 and B1–B8](../design/013.1.md) for portable values,
+stable associations, immutable grants, reductions, review and [fixed limits](authorization.md#resource-accounting).
+[Local assertions](../evidence/policy.md) cover simulated execution only. Future limits
+require separate review.
 
 ## Decisions still required
 
 | Before | Problem and IDs | Recommendation for review | Alternative and trade-off | Required experiment |
 | --- | --- | --- | --- | --- |
-| 013.1 then native integration | Principal representation B1–B7 | Bounded owned domain-tagged native values with validated provenance and explicit evidence states to preserve native equality | Canonical encoded storage reduces type count but adds normalization risk | Compare across domains, malformed SID, namespace ambiguity, unknown versus inapplicable |
-| 013.1 | Owner bootstrap and compatibility C1–C11 | Derive owner from admitted host profile and enumerate reviewed contract revisions and per-Access reductions for predictable coverage | Reviewed compatibility predicates reduce updates but complicate proof | Exercise every [matrix](authorization.md#policy-and-owner-matrix) row before and after reduction, including startup isolation and changed factories |
-| 013.1 and 013.2 | Association and wait lifetime B8 D3–D5 H3 | Host-owned stable entries with scoped references and targeted notification to bound reclamation | Generation table supports recycling but needs wrap and stale-reference proof | Force address reuse, throw during acquisition, race wake, expiry and teardown |
+| Native integration | Native evidence, owner bootstrap and refresh | Establish verified domains and platform-specific restrictions | Broader profiles need separate review | Prove namespace, token, endpoint and renewal behavior |
+| 013.2 | Targeted waiter notification | Retain stable leases through wake and release | A generation scheme needs wrap proof | Race invalidation, wake, expiry and teardown |
 | 013.2 | Linearization D1–D9 H2 H4 | Review a short shared internal admission lock for context, Runtime and proof transitions, with publication eligibility ordered there too. Simplifies race proof | Ordered separate locks may reduce contention but require explicit hierarchy and reentry analysis | Specify lock order, no-fail transition and reservation lifetime. Force both race orders for activation, invocation, publication and stop |
 | 013.3 and 013.4 | Proof lifetime E7–E11 H5 | Reserve pinned capacity before write, bind single-use proof to attempt and health generation, abandon uncommitted expiring attempts to protect caps | Revalidate individual reservations on health changes for fewer aborts at higher complexity | Race expiry, invalidation, rotation and recovery. Crash before and after commitment. Check release on every path |
 | 013.3 and 013.4 | Loss policy E12–E15 G14 H6 | Start with zero degraded client allowance until measured loss/time budgets justify limited reads. Verify recovery by synchronized probe and integrity checks | Explicit count and time windows preserve availability but require saturation accounting | Force repeated failure, counter saturation, false recovery and budget exhaustion |
@@ -29,7 +33,7 @@ readiness without escalating every local failure). These leave implementation ch
 
 ## Acceptance tests
 
-All scenarios below are planned. Use deterministic barriers or latches, both race
+These are full enforcement scenarios. Portable tests cover only the linked subset. Use deterministic barriers or latches, both race
 orderings, actual effect counts and resulting state. No sleep-based correctness criteria.
 Use isolated temporary storage and injected faults without filling host disks, elevating,
 or changing host policy. Test fatal paths in subprocesses.

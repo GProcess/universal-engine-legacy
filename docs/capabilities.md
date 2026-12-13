@@ -20,6 +20,11 @@ also succeeded on all four combinations at commit `7ca1763624c3e6dfe74f16b278212
 This evidence applies to the bootstrap. See the [platform matrix](architecture/platforms.md#support-and-validation)
 for planned targets and current verification scope.
 
+The optional [Security library](security/authorization.md#portable-policy-contract) adds
+structural identity values and a controlled policy implementation for the six reads.
+`security_identity`, `security_policy` and `security_allocation` use simulated evidence.
+[Local results](evidence/policy.md) await review. No new callable capability is registered.
+
 ## Planned foundation capabilities
 
 The six system identifiers are approved for [v0.1.0](releases/v0.1.0.md). The portable
