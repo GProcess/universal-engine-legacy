@@ -3,7 +3,7 @@
 Start from a trusted source checkout in a writable directory. Use an ordinary user account.
 You need CMake 3.25+, Ninja, C++23 with `std::expected`, standard threading and platform
 development headers. No package restore, Python, network, editor or elevated shell is required
-for the engine. Tests execute repository code. Native tests read local system information,
+for the default build. Tests execute repository code. Native tests read local system information,
 including hostname. Use OFF if those reads are inappropriate.
 
 - **Windows x64** · Open a developer PowerShell with the x64 MSVC environment and Windows
@@ -83,3 +83,43 @@ See [tested configurations](../evidence/README.md#m0-local-checks).
 
 Continue with a [trusted host](host.md) or [troubleshoot and clean up](troubleshooting.md).
 See [verification](../evidence/local.md) for exercised toolchains.
+
+## Experimental foreground
+
+Use an ordinary account on [eligible x64 hosts](../architecture/platforms.md#experimental-process-profiles).
+The optional build requires the [Audit dependency](../security/audit.md#implementation-boundary)
+and vcpkg with the repository manifest. From Bash, with VCPKG_ROOT set, run
+
+```sh
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build/foreground --target universal
+```
+
+On Linux choose a new dedicated directory on local ext4 under your private home directory.
+Keep its instance ID stable on restart. In this example run the first two lines only once.
+
+```sh
+mkdir -m 700 "$HOME/ue-audit"
+instance=$(tr -d '-' </proc/sys/kernel/random/uuid)
+printf '%s\n' "$instance"
+./build/foreground/universal daemon run --experimental 3 "$instance" 3<"$HOME/ue-audit"
+```
+
+Save the printed 32 lowercase hexadecimal characters separately. Set `instance` to that value
+before the next run. Descriptor 3 is inherited from Bash. Keep unrelated files out of the
+directory. Preserve failed or incomplete journals for trusted review.
+
+On Windows use an x64 MSVC developer PowerShell with VCPKG_ROOT set.
+
+```powershell
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build/foreground --target universal
+.\build\foreground\universal.exe daemon run --experimental
+```
+
+Expect an experimental running message on stderr. Windows reports durable audit unavailable
+pending NTFS qualification. Neither mode opens an endpoint or permits protected client effects.
+Use Ctrl+C to stop, Ctrl+Break on Windows or SIGTERM on Linux. Expect a stopped message and
+exit 0 after cleanup. Forced termination can leave incomplete evidence. Exit 1 indicates refusal
+or failure. Check the process profile, build options, directory permissions, writer conflicts
+and audit health. Never elevate to retry. Plain `universal daemon run` refuses official operation.

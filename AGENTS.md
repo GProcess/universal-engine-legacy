@@ -17,10 +17,12 @@
   [visual documentation standard](CONTRIBUTING.md#visual-and-interactive-documentation).
   Use the [roadmap](ROADMAP.md) for sequencing, the catalog for current status, and the
   [Capability Atlas](docs/vision/capability-atlas.md) for prospective domains.
-- Run the applicable configure, build, and test presets and `git diff --check`. Review new files
-  separately and report actual results, skipped checks, and blockers.
+- Prefer one delivery per task. Run focused local configure, build, and test presets and
+  `git diff --check`. Review new files separately and report actual results, skipped checks, and blockers.
 - Apply [DOC001](docs/design/DOC001.md) and the [impact checklist](CONTRIBUTING.md#documentation).
   Record affected IDs and scoped evidence or explain why readers and contracts are unaffected.
   Run `python3 -B -m unittest discover -s tools/docs` and `python3 -B tools/docs/validate.py`
   (use `python` on Windows). Report warnings, review limits and pending integration evidence.
-- Obtain explicit authorization before committing, pushing, merging, or publishing.
+- Use comprehensive hosted CI and independent Chat review. Obtain explicit owner approval
+  for consequential design changes and merges. Require authorization for Git actions. One
+  task approval may cover commit, push and PR creation together. Authorize publication separately.

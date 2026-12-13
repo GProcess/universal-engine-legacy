@@ -120,3 +120,12 @@ reuse. Bound client work separately and release references promptly. [Joint admi
 orders each factory, invocation and portable publication against invalidation. Already
 committed work can consume resources and an admitted return can outlive revocation. Keep production
 exposure closed pending the [remaining gates](verification.md).
+
+## Experimental foreground boundary
+
+Trust the launcher for the inherited directory, instance ID and native process environment.
+[Process checks](../architecture/platforms.md#experimental-process-profiles) restrict startup.
+Treat console events and signals as unattributed safety requests. Keep the receiver separate
+from storage. The host offers no client input, IPC, configuration or protected control channel.
+Windows explicitly omits durable storage. Linux aborts on required storage failure. Never
+select an experimental path automatically after refusal.

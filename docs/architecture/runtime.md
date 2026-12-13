@@ -324,3 +324,16 @@ identity restoration may require immediate termination.
 The [controlled Registry](../security/authorization.md#coordinated-admission) reuses the
 existing Runtime mutex check. Stop interrupts uncommitted calls and leaves committed
 reads and their final disclosure checks within visit drainage. No client stop path exists.
+
+### Experimental execution
+
+The [foreground driver](../../apps/cli/daemon.cpp) starts its audit component before Registry.
+A dedicated receiver accepts native stop while the driver waits or performs synchronous I/O.
+Registry drains before final reconciliation. The writer survives Runtime termination to record
+the actual outcome. The driver checks the original deadline again after terminal recording.
+A late or failed write can fail the host without changing the Runtime result.
+
+The internal [control path](../../src/audit/coordinator.cpp) checks distinct composition
+grants, consumes one bound proof and changes the threshold or accepts stop under the Runtime
+mutex. Stop callbacks run after releasing admission locks. The experimental CLI grants neither
+operation. [Tests](../evidence/README.md#foreground-checks) use controlled leases and storage.

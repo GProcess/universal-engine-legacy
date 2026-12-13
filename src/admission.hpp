@@ -17,8 +17,21 @@ struct Event {
     }
 };
 
+struct RuntimeGrants {
+    bool set_logging{}, shutdown{};
+};
+
+// Borrowed through Registry drainage. Report the first transition outside admission locks.
+struct QuarantineObserver {
+    virtual void quarantined(std::size_t provider) noexcept = 0;
+
+  protected:
+    ~QuarantineObserver() = default;
+};
+
 // The live lease pins this base subobject of the actual evidence entry.
 struct Association {
+    RuntimeGrants controls{};
     Caller caller;
     bool valid{true};
     bool owner{};
@@ -37,6 +50,7 @@ struct Association {
 
 struct Admissions {
     static constexpr std::size_t capacity = 64, calls = 256, per_context = 16;
+    QuarantineObserver* observer{};
     std::mutex mutex;
     std::array<Association*, capacity> associations{};
 };

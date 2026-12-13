@@ -100,3 +100,11 @@ one documentation job. Check exact-head and integrated push evidence separately.
 Require explicit owner authorization at commit, push, PR, merge and publication.
 Require [release qualification](../releases/v0.1.0.md) before claiming support.
 Specialist review remains desirable before critical use. No certification follows.
+
+## Task 013.4 experimental scope
+
+The owner approved [experimental profiles](../architecture/platforms.md#experimental-process-profiles),
+zero degraded client operations, synchronous writes independent of stop reception and actual
+effects under joint admission with deferred callbacks. Existing caps apply. See
+[local checks](../evidence/README.md#foreground-checks). Official qualification, native
+peer authentication and protocol acknowledgment remain open.

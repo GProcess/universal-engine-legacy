@@ -571,3 +571,69 @@ The separate Audit workflow job targets Windows and Ubuntu in Debug and Release 
 the manifest baseline and yyjson override. Windows storage stays disabled. Local YAML
 checks confirmed the existing build and documentation jobs were unchanged. Hosted
 execution and independent review remain pending.
+
+### Push 53
+
+[PR #14](https://github.com/GProcess/universal-engine/pull/14) merged as
+`67f31cb6a935b44d35c557152be89f308067bbfd`. GitHub Actions push
+[CI #53](https://github.com/GProcess/universal-engine/actions/runs/49160492070)
+matched that SHA. All nine jobs succeeded. The [ledger](ci.json) records job log totals
+for Windows and Ubuntu Debug and Release, each with 28 build and three Audit passes.
+Documentation passed 36 tests with zero errors and two warnings. This resolves the hosted
+execution gap above. Independent review and native storage qualification remain separate.
+
+## Foreground checks
+
+Task 013.4 working tree on [push #53](#push-53), 0.0.1. Operator, security reviewer and
+contributor impact covers DD006-A2/A3, B4–B6, D1, E6–E9, G3–G10, G13–G16, H2/H5/H10/H12,
+013.3 C4/C6 and DOC001-C2/G1–G3/H1–H3. See [usage](../guides/start.md#experimental-foreground)
+and [process assumptions](../architecture/platforms.md#experimental-process-profiles).
+
+- Configure Debug and Release with the [Audit options](../guides/start.md#experimental-foreground)
+  and existing manifest installations (VCPKG_MANIFEST_INSTALL=OFF and VCPKG_INSTALLED_DIR
+  pointing to the populated tree). Build with `cmake --build <build>` and run
+  `ctest --test-dir <build> --output-on-failure`. Windows x64 MSVC passed 33/33 each,
+  4.37 and 4.04 seconds. A separate Debug build with Audit, Security and SystemNative OFF
+  built universal and passed four selected CLI checks. Fedora WSL2 x64 GCC 16.2.1 Release
+  passed 34/34 in 0.79 seconds. Linux Debug deferred to hosted CI.
+- [Control checks](../../tests/audit/admission.cpp) use simulated leases and synchronized
+  store doubles. A second Fedora Release run passed 34/34 in 0.58 seconds with an additional
+  ext4 check of actual level and shutdown changes, six synchronized phases and successful
+  journal reopen under simulated grants. Separate rights, same-level changes, proof expiry, blocked intent versus
+  invalidation and stop, committed effects despite terminal write failure and independent
+  audit with logging off are covered across these tests. [Provider failures](../../tests/security/enforcement.cpp)
+  notify after quarantine. Runtime tests cover the original deadline and reverse cleanup.
+  No client, native protected operation or durable control crash experiment is claimed.
+- Linux Release on private ext4 ran `python3 -B tests/audit/foreground.py build/release/universal --measure`.
+  Expected and observed refusal of official operation, permissive directory and concurrent
+  writer. SIGINT and SIGTERM each exited 0 with policy, start and stop records and fresh run IDs.
+  PID 1 handles were inaccessible. The owner approved current scope as documented.
+- Windows Release in a new isolated console used a Python subprocess with redirected stderr,
+  Get-Process samples and GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0). Expected and observed
+  experimental warning and exit 0. Initial rejection exposed a one-byte TokenHasRestrictions
+  result. Accepted that width with zero-initialized storage and the approved limited-token
+  checks. The restricted sandbox was refused. Elevated and root launches were skipped.
+
+### Local observations
+
+Measure from process creation request through the first running line. Idle CPU is the
+observed process time delta over a three-second sleep plus sampling overhead. Zero means
+no observed increment at counter resolution. Memory is one process sample. Executable
+bytes exclude separate libraries. These small samples are independent of release targets.
+
+| Release environment | Startup ms | Idle CPU delta | Memory bytes | Executable bytes |
+| --- | --- | --- | --- | --- |
+| Windows x64 | 30.54 | 0 s | 6021120 working set | 230400 |
+| Fedora WSL2 x64 | 11.33, 48.35 | 0 ticks at 100 Hz each | 4849664 resident each | 892168 |
+
+The accelerated workflow groups authorized Git actions and keeps independent Chat review
+and merge approval separate. Diff review corrected the order of lock release before stop notification to match
+[authorization](../security/authorization.md#coordinated-admission). Final reruns passed 33/33 on Windows Debug and Release (4.52 and 3.73 seconds)
+and 34/34 on Fedora Release (0.63 seconds). Final process samples using the same method
+were 18.62 ms and 6037504 working set bytes on Windows, 6.45 and 6.09 ms with 4718592
+and 4587520 resident bytes respectively on Fedora. Executable sizes and observed CPU
+deltas were unchanged. Local review only. Both DOC001 commands in [Contributing](../../CONTRIBUTING.md#documentation)
+passed after adding missing DD006-G8–G10 evidence links. The 36 Python tests passed.
+Validation retained warnings for visual review of 16 diagrams and unavailable historical vote
+dates and raw series. No new diagram or release claim. Independent review, hosted CI for this
+change, post-merge reconciliation, NTFS durability and official qualification remain pending.

@@ -228,7 +228,16 @@ void drain_order() {
 void outcomes() {
     for (int fault : {0, 1, 2, 3}) {
         Probe probe;
-        Fixture host{plan_for(probe)};
+        struct Observer final : universal::detail::QuarantineObserver {
+            int calls{};
+            void quarantined(std::size_t index) noexcept override {
+                check(index == 0);
+                ++calls;
+            }
+        } observer;
+        auto plan = plan_for(probe);
+        plan.observer = &observer;
+        Fixture host{std::move(plan)};
         if (fault == 0)
             probe.run = [](int, std::stop_token) -> Result<int> {
                 return failure(Code::unsupported);
@@ -250,6 +259,7 @@ void outcomes() {
         check(success == (fault == 1 || fault == 2) && !projected && probe.read == 1);
         auto d = host.registry.diagnostics().value().providers[0];
         check(d.first_failure->code() == code && d.quarantined == (fault >= 2));
+        check(observer.calls == (fault >= 2 ? 1 : 0));
         if (fault == 1)
             check(host.call(host.pin) == 42 && projected);
         host.idle();

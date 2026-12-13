@@ -10,7 +10,7 @@ if(NOT cli_result STREQUAL "0")
 endif()
 
 string(REPLACE "\r\n" "\n" cli_output "${cli_output}")
-set(expected_usage "Usage: universal [--help | --version | local system info]\n")
+set(expected_usage "Usage: universal [--help | --version | local system info | daemon run --experimental ...]\n")
 if(NOT cli_output STREQUAL expected_usage)
     message(FATAL_ERROR "Expected stdout:\n${expected_usage}Actual stdout:\n${cli_output}")
 endif()

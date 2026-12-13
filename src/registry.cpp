@@ -344,7 +344,7 @@ struct Registry::Data {
     Result<void> record(Visit& visit, const Row& row, Instance& instance, Result<void>& result,
                         bool threw, bool disclose) noexcept {
         UNIVERSAL_POINT(record);
-        std::lock_guard lock{mutex};
+        std::unique_lock lock{mutex};
         auto& observed = this->availability[static_cast<std::size_t>(&row - rows.data())];
         if (result || (visit.context && visit.execution.provider == Outcome::success))
             observed = Availability::available;
@@ -353,11 +353,16 @@ struct Registry::Data {
         const auto code = result.error().code();
         if (code == Code::unsupported || code == Code::unavailable)
             observed = Availability::unavailable;
+        const bool notify = threw && !instance.quarantine_code && secured && secured->observer;
         if (threw) {
             instance.state = State::failed;
             instance.quarantine_code = code;
         }
         remember(instance.first, std::move(result).error());
+        if (notify) {
+            lock.unlock();
+            secured->observer->quarantined(row.provider);
+        }
         return fail(disclose && !error_code_name(code).empty() ? code : Code::unavailable);
     }
 

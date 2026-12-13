@@ -154,6 +154,11 @@ class Journal {
     [[nodiscard]] std::expected<void, Error> record(Id source, Payload) noexcept;
     [[nodiscard]] std::expected<void, Error> rotate() noexcept;
     [[nodiscard]] std::expected<void, Error> reconcile() noexcept;
+    // After the first synchronized event, wake by the oldest record's UTC expiry.
+    [[nodiscard]] Id next_expiry() noexcept {
+        std::lock_guard lock(admission_);
+        return oldest_utc_ + retention_us;
+    }
     [[nodiscard]] Status status() noexcept;
     void close() noexcept;
 };
