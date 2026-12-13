@@ -139,3 +139,13 @@ adopt an established library when justified. Add correlation identifiers when ne
 levels are `trace`, `debug`, `info`, `warning`, `error`, `critical`, and `off`, with ordinary
 logging defaulting to `info`. Keep security audit events independent of ordinary thresholds,
 including `off`. See the [open design questions](overview.md#open-design-questions).
+
+## Planned security failures
+
+[H9](../design/DD006.md#dd006-h9) preserves [Result](../../include/universal/result.hpp)
+and [Error](../../include/universal/error.hpp) ownership, allocation and diagnostic rules.
+Reuse invalid_argument, unsupported, unavailable, permission_denied, timeout, cancelled,
+resource_exhausted, internal_error, unclassified, invalid_state, not_found and ambiguous
+where applicable. Require confirmed cancellation. Separate filtered internal refusal and
+authority faults, actual effect outcome, audit delivery and availability. Public mappings
+and indeterminate replies await IPC design.

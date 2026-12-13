@@ -31,7 +31,8 @@ and [native verification scope](architecture/system-provider.md#verification-sco
 All six contracts are version 0.1.0. The optional lazy `system.native/default` requires
 explicit host authorization for each requested read and every aggregate member. Reads run
 with process privileges and can reveal host details. IPC and CLI access remain planned. The two
-runtime control identifiers remain proposed.
+Runtime identifiers are [approved](design/DD006.md#dd006-g7). Production identity, policy,
+persistent audit and controls remain planned, unverified and unavailable.
 
 | Identifier | Operation | Responsible component | Status |
 | --- | --- | --- | --- |

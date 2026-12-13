@@ -77,3 +77,20 @@ verification establishes before making protection claims.
 
 These are verification priorities for planned components. Record the platform, version, tests,
 and limitations before claiming a protection has been verified.
+
+## DD006 exposure limits
+
+Treat authenticated clients as untrusted. Trust the OS and hardware, host, in-process code,
+Runtime, Registry, production policy and audit. Identity supplies evidence only. Neither
+administrator status nor a matching name grants owner authority. A local connection after
+remote OS login does not create an engine network listener. Support headless and multiple
+owner sessions. Reject privileged startup and detectable restrictions that cannot be
+preserved. See [native limits](authorization.md#evidence-chain).
+
+Same-user processes may transfer channels, modify protected configuration or delete audit
+data despite permission and structural checks. Neither process separation nor a protected
+application desktop guarantees containment. The [KeePass example](architecture.md#secure-interaction)
+is independent of UAC, Norton remains unverified and system desktop imitation is forbidden.
+Exclude compromised firmware, hardware, kernels and privileged administrators from
+confinement claims. Bound abuse without promising availability. Review [risks](../design/DD006.md#risk-crosswalk)
+and [storage faults](audit.md) before exposure.

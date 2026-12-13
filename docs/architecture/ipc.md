@@ -91,3 +91,10 @@ peer verification, ownership and impersonation defenses, prefix width and byte o
 RPC methods and schemas, the compatibility handshake, JSON library and integer representations,
 exact wire error mapping, connection closure behavior, request correlation details, shutdown
 acknowledgment, and concurrency mechanisms.
+
+## DD006 exposure gate
+
+Apply [native evidence limits](../security/authorization.md) and [qualification tests](../security/verification.md).
+Acquire actual peer and server evidence in the transport track. Order response admission
+against invalidation including shutdown acknowledgment. Preserve uncertainty after lost
+responses. Refresh, transfer, exposure, framing limits and public reply contracts remain open.

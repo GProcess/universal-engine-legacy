@@ -18,7 +18,7 @@ The foreground daemon and runtime controls are planned.
    the initial [Capability Atlas](docs/vision/capability-atlas.md), and Task 007 review follow-up.
 2. **Core contracts.** PR #5 integrated the portable System Provider contract and shared tests.
    PR #6 integrated the native implementation and platform verification from Task 010.
-3. **Runtime and security.** Review [Task 012.1](docs/design/DOC001.md). Add local identity,
+3. **Runtime and security.** Follow the [security sequence](#security-sequence). Add local identity,
    authorization policy, and security audit events. Deliver foreground operation and daemon shutdown.
 4. **Communication.** Define minimal transport contracts. Add Named Pipes and Unix Domain Sockets,
    framing and resource limits, JSON serialization, the restricted JSON-RPC profile, protocol
@@ -63,9 +63,25 @@ flowchart LR
 | 010 | Native System Provider | Completed through PR #6 |
 | 011 | Runtime Lifecycle | Completed through PR #7 |
 | 012 | Registry and provider activation | Completed through PR #8 |
-| 012.1 | Documentation and traceability | Pending integration |
+| 012.1 | Documentation and traceability | Completed through PR #9 |
 
 Keep later numbering flexible and adjust the order using reviewed requirements and actual
 dependencies. Expand the [Capability Catalog](docs/capabilities.md) and validation as features land.
 Use [open design questions](docs/architecture/overview.md#open-design-questions) to identify decisions
 needed before implementation and [subsystem tracks](docs/vision/subsystems.md) to plan later work.
+
+## Security sequence
+
+[DD006 H17](docs/design/DD006.md#dd006-h17) sets the following order. All implementation
+requires [gate resolution](docs/security/verification.md) and separate authorization.
+
+| Task | Scope and acceptance boundary | Dependency and status |
+| --- | --- | --- |
+| 013.0 | Specification, traceability, evidence and offline checks only | 012.1 complete, 013.0 pending integration |
+| 013.1 | Portable identity, host association, restrictive grants and Authority adapter. Negative tests with simulated evidence only | After 013.0, planned |
+| 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | After 013.1, planned |
+| 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | After 013.0, coordinate proof with 013.2, planned |
+| 013.4 | Trusted host integration, native process profile, audited controls, safety stop and lifecycle tests | After 013.2 and 013.3, planned |
+
+Review sequentially. Foreground daemon readiness and handlers, authenticated native IPC,
+protocol, CLI, configuration and release qualification follow. No production exposure yet.

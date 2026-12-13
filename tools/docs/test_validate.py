@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 import validate as v
 
+SECURITY_IDS = v.EXPECTED["DD006"]
+
 
 class MeasurementTests(unittest.TestCase):
     @staticmethod
@@ -134,6 +136,49 @@ class DocumentationTests(unittest.TestCase):
 
     def expect(self, rule):
         self.assertIn(rule, [d["rule"] for d in self.audit()["diagnostics"]])
+
+    def security_cycle(self):
+        keys = [f"DD006-{group}{n}"
+                for group, count in zip("ABCDEFGH", (8, 11, 12, 12, 16, 16, 16, 18))
+                for n in range(1, count + 1)]
+        path = "docs/design/DD006.md"
+        self.nodes.append(dict(self.nodes[0], id="DD006", target=path))
+        entries = []
+        for key in keys:
+            self.nodes.append(dict(self.first, id=key, cycle="DD006", defined_by=["DD006"],
+                                   target=path + "#" + key.lower()))
+            entries.append(f'<a id="{key.lower()}"></a>\n### {key} · Test\n'
+                           '[proof](../../README.md) [exercise](../../suite.cpp) `exercise`')
+        self.put(path, "\n".join(entries))
+        self.put("README.md", "[Design](" + self.path + ") [Security](" + path + ")")
+        v.EXPECTED["DD006"] = SECURITY_IDS
+
+    def test_security_trace(self):
+        self.security_cycle()
+        report = self.audit("DD006-H18")
+        self.assertEqual(report["totals"]["errors"], 0, report)
+        self.assertEqual(report["cycles"]["DD006"]["defined"], 109)
+        self.assertIn("proof", [edge["id"] for edge in report["lookup"]["forward"]])
+
+    def test_security_missing_trace(self):
+        self.security_cycle()
+        self.nodes[-1]["related_to"] = ["DD001-A1"]
+        self.expect("trace")
+
+    def test_security_missing(self):
+        self.security_cycle()
+        self.nodes.pop()
+        self.expect("manifest")
+
+    def test_security_extra(self):
+        self.security_cycle()
+        self.nodes.append(dict(self.nodes[-1], id="DD006-A9"))
+        self.expect("manifest")
+
+    def test_security_duplicate(self):
+        self.security_cycle()
+        self.nodes.append(self.nodes[-1].copy())
+        self.expect("duplicate-id")
 
     def test_round_trip(self):
         report = self.audit("DD001-A1")

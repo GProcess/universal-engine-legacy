@@ -34,7 +34,9 @@ reasoning, without assigning individual votes to the rounds.
 | [DD004](DD004.md) | [Lifecycle](../architecture/runtime.md#lifecycle-and-ownership) | [011](../evidence/README.md#task-011) |
 | [DD005](DD005.md) | [Registry](../architecture/registry.md) | [012](../evidence/README.md#task-012) |
 | [DOC001](DOC001.md) | [Documentation standard](DOC001.md) | [012.1](../evidence/local.md) |
+| [DD006](DD006.md) | [Local security](../security/architecture.md#official-daemon) | [013.0](../evidence/security.md) |
 
+DD006 preserves translated question contexts and every offered architecture option.
 The owner-approved registers support the decisions and choice A. Individual vote dates and
 verbatim questions are unknown. The first four summaries are dated 12 December 2026. Their original alternatives and individual rationales are unavailable unless explicitly
 identified. DD005 retains group context where available. Options considered were not selected

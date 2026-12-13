@@ -14,3 +14,10 @@
 - **0.0.1** identifies the linked engine. **0.1.0** is the exact version of each of the six
   system contracts. **v0.1.0** names the [planned release](releases/v0.1.0.md).
   Integration into main records a source revision. Support requires separate qualification.
+
+## Local security
+
+A **principal** identifies a subject within an authority domain. A **context** binds
+verified evidence to host-owned caller state. A **grant** assigns scoped permission.
+**Commitment** admits an effect. **Publication admission** separately permits disclosure.
+See [DD006 enforcement](security/authorization.md).

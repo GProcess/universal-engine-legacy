@@ -108,8 +108,8 @@ framing narrow the choices without fixing the details below.
 | System Provider | The [System Provider specification](system-provider.md) defines the portable and native contracts. DD005 covers in-process integration. IPC exposure and deployment policy remain open. |
 | Local transport | Endpoint names and discovery, peer identity verification algorithms, endpoint ownership verification and impersonation defenses, prefix width and byte order, and authentication enforcement. |
 | RPC and boundary data | Exact RPC methods and parameter schemas, compatibility handshake, textual correlation details, JSON library, and lossless signed and unsigned 64-bit wire representations. |
-| Authorization and audit | Exact owner and extension grants, helper policy, grant enforcement and administration, remote authentication, and audit persistence, protection, and failure policy. |
-| Execution and configuration | Workload concurrency, operation disconnect behavior, daemon shutdown policy, IPC acknowledgment and close semantics, operation cancellation, and configuration precedence and validation details. |
+| Authorization and audit | [DD006](../design/DD006.md) fixes owner scope and persistent audit. Resolve [enforcement and storage gates](../security/verification.md), extension grants, helper policy, administration and remote authentication. |
+| Execution and configuration | Workload concurrency, operation disconnect behavior, native shutdown handling, IPC acknowledgment and close semantics, operation cancellation, and configuration precedence and validation details. |
 | Resources and performance | Numeric limits for messages, connections, requests, deadlines, and other resource budgets. Benchmark harnesses, reproducibility details, and regression thresholds. |
 | Public boundaries and extensions | Public API and ABI contracts, identifier stability and versioning, WebAssembly interface, manifest and SDK design, and extension lifecycle contracts. |
 | Deployment and integrity | Packaging, artifact verification, distribution and update implementation, trust policies, and security profile contents. |

@@ -278,3 +278,10 @@ and owned copies. Direct and registered calls use the same
 controlled object before and after ownership transfer, with the first lazy call separate.
 The checksum consumes results. Counts exclude direct allocator APIs and over-aligned allocation.
 Build mode, instrumentation, scheduling and host load affect samples. No timing gate applies.
+
+## Production boundary
+
+The [DD006 owner matrix](../security/authorization.md#policy-and-owner-matrix) and
+[joint commitment](../security/authorization.md#commitment-order) are planned daemon
+requirements. The current trusted callback and Runtime checks provide no joint revocation
+point. Preserve separate visibility, activation, aggregate and disclosure checks.

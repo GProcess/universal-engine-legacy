@@ -241,3 +241,24 @@ The checksum consumes results. Synthetic definitions share a type. The counter m
 other threads, direct allocators and over-aligned allocation. Optimizer and scheduling
 effects preclude OS rankings. None of these samples qualifies the
 [minimal profile](../architecture/performance.md#aspirational-v010-targets).
+
+## Push 32
+
+The reviewed [PR #9](https://github.com/GProcess/universal-engine/pull/9) integration
+report matched all five [push #32](https://github.com/GProcess/universal-engine/actions/runs/49036000449)
+checkouts to integrated main `71fcf54779cbc2e99dc35602bfc044e8ea951755`.
+This separate [ledger](ci.json) entry carries that review forward. Original logs were
+unavailable locally for reinspection. No per-case times inferred. Exclude branch #30,
+synthetic PR #31 and local results.
+
+| Successful job | Passed | CTest real seconds |
+| --- | --- | ---: |
+| [Documentation](https://github.com/GProcess/universal-engine/actions/runs/49036000449/job/150830888397) | 24/24 Python | — |
+| [windows-latest debug](https://github.com/GProcess/universal-engine/actions/runs/49036000449/job/150830888596) | 21/21 CTest | 2.62 |
+| [ubuntu-latest release](https://github.com/GProcess/universal-engine/actions/runs/49036000449/job/150830888649) | 21/21 CTest | 0.26 |
+| [windows-latest release](https://github.com/GProcess/universal-engine/actions/runs/49036000449/job/150830888668) | 21/21 CTest | 2.50 |
+| [ubuntu-latest debug](https://github.com/GProcess/universal-engine/actions/runs/49036000449/job/150830888723) | 21/21 CTest | 0.38 |
+
+84/84 CTest executions across four builds. Documentation reported 46 documents,
+1,579 links, 332 nodes, zero errors and two cautions covering diagram review and historical
+gaps. See [013.0](security.md) separately.
