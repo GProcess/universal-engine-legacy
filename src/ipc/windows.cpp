@@ -114,9 +114,12 @@ struct Pipe final : Channel {
             return std::unexpected(Error::unavailable);
         OVERLAPPED op{};
         op.hEvent = event.get();
-        if (ConnectNamedPipe(pipe, &op) || GetLastError() == ERROR_PIPE_CONNECTED)
+        if (ConnectNamedPipe(pipe, &op))
             return session.check();
-        if (GetLastError() != ERROR_IO_PENDING)
+        failure = GetLastError();
+        if (failure == ERROR_PIPE_CONNECTED)
+            return session.check();
+        if (failure != ERROR_IO_PENDING)
             return std::unexpected(Error::transport);
         DWORD count{};
         return complete(op, count);
@@ -149,6 +152,20 @@ struct Pipe final : Channel {
         return session.check();
     }
 };
+
+Status connected(Pipe& channel) {
+    auto result = exchange(channel, channel.session.server);
+    if (!result || !channel.session.server)
+        return result;
+    // Wait for client closure without a blocking FlushFileBuffers.
+    char extra{};
+    auto end = channel.transfer(&extra, 1, false);
+    if (end)
+        return std::unexpected(Error::protocol);
+    if (end.error() == Error::transport && channel.failure == ERROR_BROKEN_PIPE)
+        return {};
+    return end;
+}
 } // namespace
 
 Status run(const Session& session) {
@@ -194,19 +211,24 @@ Status run(const Session& session) {
     if (session.server) {
         if (session.ready)
             session.ready();
-        if (auto connected = channel.connect(); !connected)
-            return connected;
+        for (;;) {
+            if (auto check = session.check(); !check)
+                return check;
+            auto connection = channel.connect();
+            if (!session.repeat)
+                return connection ? connected(channel) : connection;
+            if (connection) {
+                Session peer = session;
+                peer.deadline = Clock::now() + std::chrono::seconds(5);
+                Pipe client(peer, raw, sid);
+                (void)connected(client);
+            } else if (channel.failure != ERROR_NO_DATA && channel.failure != ERROR_BROKEN_PIPE) {
+                return connection;
+            }
+            if (!DisconnectNamedPipe(raw))
+                return std::unexpected(Error::transport);
+        }
     }
-    auto result = exchange(channel, session.server);
-    if (!result || !session.server)
-        return result;
-    // Wait for client closure without a blocking FlushFileBuffers.
-    char extra{};
-    auto end = channel.transfer(&extra, 1, false);
-    if (end)
-        return std::unexpected(Error::protocol);
-    if (end.error() == Error::transport && channel.failure == ERROR_BROKEN_PIPE)
-        return {};
-    return end;
+    return connected(channel);
 }
 } // namespace universal::ipc::detail

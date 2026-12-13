@@ -63,7 +63,7 @@ them on actual target environments where possible.
 | Native C++ System Provider | Local Debug and Release, Windows x64 with MSVC | Local Debug and Release, Fedora 44 WSL x64 with GCC |
 | [DD004 lifecycle](runtime.md#lifecycle-and-ownership) | Local MSVC x64 Debug and Release | Local GCC x64 Debug and Release on Fedora WSL |
 | Foreground daemon and configuration | Planned for v0.1.0 | Planned for v0.1.0 |
-| Local IPC and JSON-RPC profile | Planned for v0.1.0 | Planned for v0.1.0 |
+| Local IPC and JSON-RPC profile | Experimental Named Pipe hello | Experimental Unix socket hello |
 | [DD005 registry](registry.md) and System Provider activation | Local MSVC x64 | Local GCC x64 on Fedora WSL |
 | Daemon logging-level control and graceful shutdown | Planned for v0.1.0 | Planned for v0.1.0 |
 | Production identity, grants and security audit | Planned for v0.1.0 | Planned for v0.1.0 |

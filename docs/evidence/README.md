@@ -672,3 +672,31 @@ DOC001 local checks from [Contributing](../../CONTRIBUTING.md#documentation) pas
 36 Python tests and validation with zero errors. Warnings retain the 16-diagram visual
 review and unavailable historical vote dates and raw series. No new diagram. Reviewed
 new sources and test files locally. Hosted PR and post-merge results remain pending.
+
+## Daemon hello checks
+
+M2.2 working tree based on 14ea5df53e585ec1605d1868b8729e9fdd33dfe1. ADR0006,
+DD006 A2, A8, B7, G12–G13, H12 and DOC001 C2, D1, E2–E3, G1–G2, H1–H3 apply.
+Follow the [foreground guide](../guides/start.md#experimental-foreground) and
+[listener contract](../architecture/ipc.md#experimental-listener). Local Debug Ninja
+builds used Audit and IPC ON with cached yyjson 0.12.0. Windows x64 MSVC 19.51 used
+build/ipc-debug. Fedora WSL2 x64 GCC 16.2 used build/debug on local ext4.
+
+Built universal, ipc_probe and ipc_protocol. The focused CTest runs passed ipc_native,
+ipc_protocol and audit_official_refusal on both hosts, plus cli_help and cli_no_args on
+Windows. The first Windows rejection check saw Python EINVAL on pipe disconnect. The
+[test](../../tests/ipc/daemon.py) now verifies native disconnect status and zero reply
+bytes. Final `ctest --test-dir BUILD -R "^ipc_daemon$" --no-tests=error` passed on each
+ordinary account. Observed explicit selection, missing and invalid arguments, wrong and
+duplicate instances, repeated version 1 replies, refusal of engine.stop followed by another
+hello, idle and partial-input cancellation via Ctrl+C or SIGTERM, clean exit, endpoint
+release and restart. Linux checked both lifecycle record sequences. Windows reported
+durable storage unavailable. Elevated Windows CI checks startup refusal only.
+
+Local source and fixture review covers this experimental boundary. No local Release or
+full regression run, independent Chat review, post-merge evidence or official qualification.
+The existing hosted IPC filter includes ipc_daemon when both components are enabled.
+
+DOC001 checks passed all 36 Python tests and validation with zero errors. Warnings cover
+visual review of 16 existing diagrams and unavailable historical vote dates and raw series.
+No new diagram. Git whitespace review passed.

@@ -3,6 +3,10 @@
 #include "system_policy.hpp"
 #include <universal/native_system_provider.hpp>
 
+#ifdef UNIVERSAL_IPC
+#include <universal/ipc.hpp>
+#endif
+
 #include <atomic>
 #include <cstdio>
 #include <thread>
@@ -66,13 +70,14 @@ struct HostAudit final : RuntimeComponent, detail::QuarantineObserver {
     }
 };
 
-int run(const security::Evidence& owner, audit::Journal* journal) {
+int run(const security::Evidence& owner, audit::Journal* journal,
+        std::string_view instance = {}) {
     auto audit_component = std::make_unique<HostAudit>(journal);
     auto& events = *audit_component;
     auto plan = security::system_plan(make_native_system_provider,
                                       security::FactoryEffects::construction_only);
     plan.observer = &events;
-    // Neither experimental composition admits clients or enables Runtime grants.
+    // Protocol compatibility never enters Registry or enables Runtime grants.
     auto composition = security::Boundary::compose(owner, std::move(plan));
     if (!composition)
         return refuse("security composition rejected");
@@ -86,14 +91,18 @@ int run(const security::Evidence& owner, audit::Journal* journal) {
     std::mutex mutex;
     std::condition_variable changed;
     bool done = false, received = false;
+    std::stop_source shutdown;
     std::jthread receiver([&](std::stop_token token) {
         std::stop_callback release(token, wake_receiver);
         received = receive_stop(runtime);
+        shutdown.request_stop();
         std::lock_guard lock(mutex);
         done = true;
         changed.notify_one();
     });
 
+    bool listener_failed = false;
+    std::jthread listener;
     auto started = runtime.start();
     if (started == StartOutcome::running) {
         if (journal && !journal->record(1, audit::Started{audit::State::running})) {
@@ -101,8 +110,24 @@ int run(const security::Evidence& owner, audit::Journal* journal) {
             (void)runtime.request_stop();
         }
         if (runtime.snapshot().state == RuntimeState::running) {
-            std::fprintf(stderr, "Experimental foreground running. No clients. %s\n",
+            std::fprintf(stderr, "Experimental foreground running. %s\n",
                          journal ? "Local ext4 audit active." : "Durable audit unavailable.");
+#ifdef UNIVERSAL_IPC
+            if (!instance.empty()) {
+                listener = std::jthread([&](std::stop_token token) {
+                    // Also cancel on stack unwinding before the receiver is joined.
+                    std::stop_callback cancel(token, [&] { shutdown.request_stop(); });
+                    auto result = ipc::serve_until_stopped(instance, shutdown.get_token(),
+                        []() noexcept { std::fputs("Experimental hello listening.\n", stderr); });
+                    if (result != std::unexpected(ipc::Error::cancelled)) {
+                        listener_failed = true;
+                        wake_receiver();
+                    }
+                });
+            }
+#else
+            (void)instance;
+#endif
             std::unique_lock lock(mutex);
             while (!done) {
                 if (!journal) {
@@ -124,11 +149,16 @@ int run(const security::Evidence& owner, audit::Journal* journal) {
             }
         }
     }
+    shutdown.request_stop();
     receiver.request_stop();
     receiver.join();
+    if (listener.joinable())
+        listener.join();
+    if (listener_failed)
+        std::fputs("Experimental hello listener failed. Check instance ownership.\n", stderr);
     const auto stopped = runtime.finish_stop();
     const bool delivered = events.finish(runtime.snapshot());
-    if (!received || !stopped || !delivered) {
+    if (listener_failed || !received || !stopped || !delivered) {
         std::fputs("Experimental host failed. Check native controls, Runtime and audit storage.\n",
                    stderr);
         return 1;
@@ -148,13 +178,21 @@ int daemon(int argc, char** argv) try {
     if (!owner)
         return refuse("privileged, restricted or unverifiable process profile");
 #ifdef _WIN32
+#ifdef UNIVERSAL_IPC
+    if (argc == 6 && std::string_view(argv[4]) == "--instance" && argv[5][0])
+        return run(*owner, nullptr, argv[5]);
+#endif
     if (argc != 4)
         return refuse("unexpected experimental arguments");
     return run(*owner, nullptr);
 #else
-    if (argc != 6)
+    bool listen = false;
+#ifdef UNIVERSAL_IPC
+    listen = argc == 7 && std::string_view(argv[5]) == "--instance";
+#endif
+    if (argc != 6 && !listen)
         return refuse("expected private ext4 directory descriptor and instance ID");
-    const std::string_view descriptor(argv[4]), id(argv[5]);
+    const std::string_view descriptor(argv[4]), id(argv[argc - 1]);
     int fd{};
     auto parsed = std::from_chars(descriptor.data(), descriptor.data() + descriptor.size(), fd);
     audit::Token instance{};
@@ -169,7 +207,7 @@ int daemon(int argc, char** argv) try {
     audit::LinuxStore store(fd);
     ::close(fd);
     audit::Journal journal(store, instance);
-    return run(*owner, &journal);
+    return run(*owner, &journal, listen ? id : std::string_view{});
 #endif
 } catch (...) {
     return refuse("foreground initialization or execution failed");

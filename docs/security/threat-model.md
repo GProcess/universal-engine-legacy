@@ -8,7 +8,7 @@ identity assertion, dispatch, IPC or fallback after denial. Daemon authorization
 
 PR #6 integrated the native C++ System
 Provider. PR #7 integrated a local lifecycle library for trusted C++ callers.
-The official daemon, integrated IPC, extension loading, network listeners, and credential storage are planned.
+The official daemon, protected IPC, extension loading, network listeners, and credential storage are planned.
 This model guides the design of those subsystems and must
 evolve with their trust boundaries.
 
@@ -126,13 +126,16 @@ exposure closed pending the [remaining gates](verification.md).
 Trust the launcher for the inherited directory, instance ID and native process environment.
 [Process checks](../architecture/platforms.md#experimental-process-profiles) restrict startup.
 Treat console events and signals as unattributed safety requests. Keep the receiver separate
-from storage. The host offers no client input, IPC, configuration or protected control channel.
+from storage. Explicit instance selection enables only the [local hello](../architecture/ipc.md#experimental-listener).
+Every connection starts with fresh native evidence. No configuration or protected control
+channel is available. A stalled client can occupy the single slot until timeout. Repeated
+local connections can still deny availability.
 Windows explicitly omits durable storage. Linux aborts on required storage failure. Never
 select an experimental path automatically after refusal.
 
 ## Isolated IPC
 
-Only [hello](../architecture/ipc.md#isolated-hello) crosses this boundary. Treat all input
+Only [hello](../architecture/ipc.md#isolated-hello) crosses this boundary, including in the experimental host. Treat all input
 as hostile even after admission. The version discloses no provider, account or host data.
 No policy lease, engine permission, business dispatch or audit exemption is issued.
 

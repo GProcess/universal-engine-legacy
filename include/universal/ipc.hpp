@@ -17,6 +17,13 @@ using Deadline = std::chrono::steady_clock::time_point;
 std::expected<void, Error> serve(std::string_view instance, Deadline deadline,
                                  std::stop_token stop = {}, void (*ready)() noexcept = nullptr) noexcept;
 
+/// Hold one endpoint until cancellation. Serve sequential, independently verified
+/// connections with five seconds each. Same instance and callback rules as serve.
+/// Peer failures close only that connection. Listener failures end the call.
+/// Requires a stoppable token. Cancellation returns Error::cancelled after cleanup.
+std::expected<void, Error> serve_until_stopped(std::string_view instance, std::stop_token stop,
+                                              void (*ready)() noexcept = nullptr) noexcept;
+
 /// Verify the local owner and exchange one hello. Returns only version 1 on success.
 /// Same instance and timing rules as serve. Failure grants no rights.
 std::expected<unsigned, Error> hello(std::string_view instance, Deadline deadline,

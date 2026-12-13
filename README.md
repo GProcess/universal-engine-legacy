@@ -19,7 +19,7 @@ for Windows x64 and Linux x64. PR #7 integrated the
 for trusted hosts. PR #8 integrated a local [capability registry](docs/architecture/registry.md)
 with authorized typed reads and provider activation. Hosts supply trusted identity and policy.
 The optional [experimental foreground daemon](docs/guides/start.md#experimental-foreground)
-runs without clients. Production grants and public controls remain planned.
+accepts an opt-in version-only local hello. Production grants and public controls remain planned.
 See the [capability catalog](docs/capabilities.md) for status and the [roadmap](ROADMAP.md) for
 development priorities.
 
