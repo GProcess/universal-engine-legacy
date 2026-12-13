@@ -29,6 +29,7 @@ jobs:
 
   audit:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
         preset: [debug, release]
@@ -59,8 +60,9 @@ jobs:
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
           call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          call "%VCPKG_ROOT%\bootstrap-vcpkg.bat" -disableMetrics || exit /b 1
-          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake" || exit /b 1
+          set "VCPKG_ROOT=%GITHUB_WORKSPACE%\.vcpkg"
+          call "%GITHUB_WORKSPACE%\.vcpkg\bootstrap-vcpkg.bat" -disableMetrics || exit /b 1
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
           cmake --build --preset ${{ matrix.preset }} --target audit_admission audit_stack universal_audit_tests || exit /b 1
       - name: Run Audit tests
         run: ctest --preset ${{ matrix.preset }} --no-tests=error -R "^audit_"
