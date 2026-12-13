@@ -115,7 +115,7 @@ class Journal {
     struct Call {
         Journal& journal;
         std::optional<Error> refusal;
-        explicit Call(Journal&) noexcept;
+        explicit Call(Journal&, bool required = false) noexcept;
         Call(const Call&) = delete;
         ~Call();
     };
@@ -137,6 +137,7 @@ class Journal {
     void discard_invalidated() noexcept;
     void release(Slot&) noexcept;
     void expire(Clock::time_point) noexcept;
+    void count_loss() noexcept;
     void lose() noexcept;
     std::unexpected<Error> failure(Error) noexcept;
     std::expected<void, Error> write(Payload) noexcept;

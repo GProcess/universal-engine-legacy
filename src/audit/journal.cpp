@@ -54,13 +54,15 @@ Journal::Journal(Store& store, Token instance, TimeSource time, std::size_t capa
     : store_(store), time_(time), instance_(instance), codec_(capacity) {
 }
 
-Journal::Call::Call(Journal& owner) noexcept : journal(owner) {
+Journal::Call::Call(Journal& owner, bool required) noexcept : journal(owner) {
     std::lock_guard lock(owner.admission_);
     if (owner.state_.health != Health::healthy)
         refusal = Error::unavailable;
-    else if (owner.state_.calls == 64)
+    else if (owner.state_.calls == 64) {
+        if (required)
+            owner.count_loss();
         refusal = Error::saturated;
-    else
+    } else
         ++owner.state_.calls;
 }
 Journal::Call::~Call() {
@@ -80,11 +82,15 @@ void Journal::discard_invalidated() noexcept {
         if (slot.attempt && !slot.consumed)
             release(slot);
 }
+// Admission locked. A refused required event is lost even when the writer is healthy.
+void Journal::count_loss() noexcept {
+    if (state_.losses != UINT64_MAX)
+        ++state_.losses;
+}
 void Journal::lose() noexcept {
     if (state_.health != Health::closed)
         state_.health = Health::degraded;
-    if (state_.losses != UINT64_MAX)
-        ++state_.losses;
+    count_loss();
     if (generation_ != UINT64_MAX)
         ++generation_;
     discard_invalidated();
@@ -344,7 +350,8 @@ std::expected<void, Error> Journal::record(Id source, Payload payload) noexcept 
         std::holds_alternative<Aborted>(payload) || std::holds_alternative<Recovered>(payload) ||
         std::holds_alternative<RetentionApplied>(payload))
         return std::unexpected(Error::unavailable);
-    Call call(*this);
+    const bool required = !std::holds_alternative<Read>(payload);
+    Call call(*this, required);
     if (call.refusal)
         return std::unexpected(*call.refusal);
     std::lock_guard writer(writer_);
@@ -366,13 +373,23 @@ std::expected<void, Error> Journal::record(Id source, Payload payload) noexcept 
             return std::unexpected(Error::unavailable);
         auto end = sources_.begin() + static_cast<std::ptrdiff_t>(state_.sources);
         if (std::find(sources_.begin(), end, source) == end) {
-            if (state_.sources == sources_.size())
+            if (state_.sources == sources_.size()) {
+                if (required)
+                    count_loss();
                 return std::unexpected(Error::saturated);
+            }
             sources_[state_.sources++] = source;
         }
     }
-    if (auto result = maintain(record_bytes); !result)
+    if (auto result = maintain(record_bytes); !result) {
+        if (required && result.error() == Error::saturated) {
+            std::lock_guard lock(admission_);
+            // A failed retention guarantee already went through lose().
+            if (state_.health == Health::healthy)
+                count_loss();
+        }
         return result;
+    }
     return write(payload);
 }
 std::expected<void, Error> Journal::rotate() noexcept {

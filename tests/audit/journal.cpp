@@ -119,8 +119,16 @@ void reservations() {
     check(fresh->abort(Reason::cancelled).has_value() && !j.status().pins);
     for (Id i = 1; i <= 64; ++i)
         check(j.record(i, Loaded{i}).has_value());
+    check(!j.status().losses);
+    const auto synced = j.status().synchronized;
+    check(j.record(65, Read{1, 2, Operation::os, {}}) == std::unexpected(Error::saturated));
+    check(!j.status().losses);
+    check(j.record(65, Rejected{1, Reason::invalid}) == std::unexpected(Error::saturated));
+    check(j.status().losses == 1);
     check(j.record(65, Loaded{1}) == std::unexpected(Error::saturated));
-    check(j.record(1, Loaded{1}).has_value() && !j.status().losses);
+    check(j.status().losses == 2 && j.status().synchronized == synced && j.status().sources == 64 &&
+          j.status().health == Health::healthy);
+    check(j.record(1, Loaded{1}).has_value() && j.status().losses == 2);
     check(!j.record(1, Committed{1}));
 }
 void faults() {
@@ -133,6 +141,14 @@ void faults() {
         check(j.start().has_value());
         check(j.prepare(binding).has_value() == (extra == 0));
         check(j.reconcile().has_value() && !j.status().pins && !j.status().reserved);
+    }
+    sink.used = segment_bytes - health_bytes;
+    {
+        Journal full(sink, instance, time_source);
+        check(full.start().has_value());
+        check(full.prepare(binding) == std::unexpected(Error::saturated) && !full.status().losses);
+        check(full.record(1, Authenticated{1, 2}) == std::unexpected(Error::saturated));
+        check(full.status().losses == 1 && full.status().health == Health::healthy);
     }
     sink.used = 0;
     sink.fail_at = sink.writes + 1;
@@ -166,7 +182,12 @@ void blocked() {
         queued.emplace_back([&, i] { check(!j.record(i, Loaded{i})); });
     while (j.status().calls != 64)
         std::this_thread::yield();
+    check(j.record(1, Read{1, 2, Operation::os, {}}) == std::unexpected(Error::saturated));
+    check(!j.status().losses);
+    check(j.record(1, Rejected{1, Reason::invalid}) == std::unexpected(Error::saturated));
     check(j.record(1, Loaded{1}) == std::unexpected(Error::saturated));
+    check(j.status().losses == 2 && j.status().calls == 64 &&
+          j.status().health == Health::healthy && !j.status().synchronized);
     j.close();
     sink.resume.release();
     worker.join();
@@ -278,6 +299,7 @@ void native() {
         check(proof.has_value());
         *wall += retention_us;
         check(j.record(1, Loaded{1}) == std::unexpected(Error::saturated));
+        check(j.status().losses == 1 && j.status().health == Health::healthy);
         check(fs::exists(fs::path(pinned.path) / "1.jsonl"));
         check(proof->abort(Reason::expired).has_value());
         check(!fs::exists(fs::path(pinned.path) / "1.jsonl"));

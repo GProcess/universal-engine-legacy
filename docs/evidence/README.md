@@ -557,3 +557,17 @@ Independent review, integrated CI and official platform qualification are pendin
 Local DOC001 checks passed 36 Python tests and validated 56 documents, 2,868
 links and 595 nodes with zero errors. Two warnings remain for visual review
 of 16 diagrams and unavailable historical vote dates and raw series.
+
+### PR 14 saturation review
+
+Local changes against `e6a5f646fc90e5a74d59b5aef2f077ee1d957ca8` cover DD006-E12,
+013.3-A11 and 013.3-B11. The source-limit regression failed before the fix. With the
+fix, Debug ran all three Audit tests on Windows MSVC (3/3 in 0.43 s) and Fedora WSL2
+GCC on ext4 (3/3 in 0.17 s). Cases include blocked admission, source exhaustion,
+storage pressure and pinned retention. Required losses remain visible without revoking
+healthy admission. Optional reads and rejected reservations leave the counter unchanged.
+
+The separate Audit workflow job targets Windows and Ubuntu in Debug and Release with
+the manifest baseline and yyjson override. Windows storage stays disabled. Local YAML
+checks confirmed the existing build and documentation jobs were unchanged. Hosted
+execution and independent review remain pending.

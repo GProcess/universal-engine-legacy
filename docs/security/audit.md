@@ -118,6 +118,11 @@ integrity, incomplete records, unresolved effects and clock errors to uncertain,
 failure to internal. Never copy exception messages. Structural failures do not establish
 delivery. Health loss closes dependent admission. Saturation alone preserves health.
 
+For direct event submissions, refusal at the call limit, source limit or ordinary storage
+capacity counts one loss per required or synchronized event. The host can inspect the
+saturating counter without waiting for the writer. Optional reads and refused reservations
+before intent incur no delivery loss. A retry is a separate submission.
+
 ### C6 Retention
 
 Reconcile on startup, before ordinary admissions, on explicit rotation and on host
