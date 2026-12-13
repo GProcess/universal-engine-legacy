@@ -101,3 +101,96 @@ Ran `git diff --check` and inspected new files separately for content, whitespac
 final newlines. Historical vote dates and raw local series remain unavailable.
 Rendering and text equivalents for 16 diagrams still need review. No visual changed.
 Print, keyboard and assistive-technology checks were outside this run.
+
+## Review follow-up
+
+Local corrective tree on `feat/security-identity-policy` at reviewed head
+`c34fce6ded431d71271e29362abc42ba0769e844`. The original checks and measurements
+above describe the earlier implementation. This follow-up affects test maintainers
+and trusted host authors. The public API, capability inventory, version, CI policy and
+release claims are unchanged. Independent re-review and hosted verification are pending.
+
+### R1 · Allocation instrumentation
+
+Inspected the [Ubuntu Release job](https://github.com/GProcess/universal-engine/actions/runs/49126949337/job/151120832618)
+from branch push #37. GNU 15.2.0 at `-O3` inlined sized delete during vector cleanup
+and diagnosed `std::free` at allocation.cpp line 27 against scalar operator new
+(`-Werror=mismatched-new-delete`). The replacement pair uses malloc and free.
+The [replacement definitions](../../tests/security/allocation_probe.cpp) now compile
+separately from [measurement call sites](../../tests/security/allocation.cpp), linked
+only into `security_allocation`. [Thread-local counters](../../tests/security/allocation_probe.hpp)
+retain their scope. No compiler flag changed.
+
+For [B7](../design/013.1.md#013.1-b7) and [B8](../design/013.1.md#013.1-b8),
+`probe_control` requires one 37-byte request and an exact byte delta before tests
+or measurement. `faults` retains one-shot allocation failure, recovery and zero-allocation
+checks. The control is outside every timed interval.
+
+### R2 · Empty aggregate visibility
+
+For [A8](../design/013.1.md#013.1-a8) and [B5](../design/013.1.md#013.1-b5),
+the new [security_policy case](../../tests/security/policy.cpp) `empty_aggregate_scope`
+failed on Windows Debug before the policy change. With six reviewed contracts, zero
+bindings and exact OS inspection removed, exact aggregate inspection denied access.
+A diagnostic run confirmed `not_found` on both describe and invoke for capability-only
+and provider-only aggregate resolution. The previous check depended on an actual
+aggregate binding to examine member visibility.
+
+[Composition](../../src/security_policy.cpp) now checks reviewed exact keys including
+absent aggregates and revoked direct member keys within each short scope. The test
+requires `permission_denied` before absence or ambiguity can surface. It covers
+missing and removed member visibility, removal without an exact aggregate grant,
+an unrelated provider, authorized absence and two visible bindings with a hidden
+absence on a third instance. Both factory and read counts stay zero. Existing tests
+retain independent invocation, inspection, activation and code disclosure coverage.
+
+### Windows follow-up
+
+Used the original Windows developer environment and commands above. Debug and Release
+passed 24/24 each. Security OFF and Security ON with SystemNative OFF passed 21/21 each.
+Inspected Ninja link lines. Only the allocation test links the probe when Security is on.
+The Release rerun of `universal_security_allocation_tests --measure` used the original
+sampling method. The baseline and stress allocation counts and requested bytes matched
+the original series. Timings below are separate observations.
+
+### Fedora follow-up
+
+Sandboxed WSL enumeration denied access. With permission, used existing Fedora 44 WSL2
+x86-64, GCC 16.2.1, CMake 4.3.0 and Ninja 1.13.2. Verified a temporary Linux copy
+of 58 build inputs under CMake, src, include, apps and tests by SHA-256. Configured
+Release and Debug with the matching presets. Used the separate configurations above
+for Security OFF and SystemNative OFF. Built with `cmake --build build/<mode>` and ran
+`ctest --test-dir build/<mode> --output-on-failure` for each. Release and Debug passed
+24/24 each and the two optional builds passed 21/21 each. Release used
+`-O3 -DNDEBUG` and unchanged warnings as errors. The exact Ubuntu GCC 15.2 job
+has yet to run on these changes.
+
+### Follow-up measurements
+
+One Release series per host using the original method and sample counts. Fedora
+construction totals were 5,300 requests for 930,100 bytes at baseline and 52,550
+requests for 12,339,040 bytes under stress. On both hosts the remaining rows recorded
+zero ordinary scalar requests and the checksum was 430,000. Fedora sizeof was 8,632 bytes
+for State, 128 for Entry and 24 each for Context and Lease. Windows sizes were unchanged.
+
+| Mean ns per operation | Windows | Fedora |
+| --- | ---: | ---: |
+| Baseline construction | 19,700 | 9,358.44 |
+| Stress construction | 6,526,520 | 4,407,620 |
+| Context cycle | 125.65 | 75.8013 |
+| Owner OS decision | 261.06 | 114.746 |
+| Other OS decision | 16.72 | 7.1019 |
+| Owner aggregate decision | 1,617.52 | 659.575 |
+| Other aggregate decision | 20.21 | 7.1034 |
+| Trusted Registry uptime | 367.93 | 199.106 |
+| Secured Registry uptime including lease | 2,739.39 | 1,545.32 |
+
+Single runs cannot isolate the cost of the changes. No timing threshold applies.
+
+### Follow-up documentation checks
+
+The original Windows Python commands passed 33 tests. Human and JSON validation reported
+53 documents, 2,424 links, 520 nodes, all 297 decisions resolved, zero errors and the
+same two warnings about visual review and missing historical data. Checked
+`--lookup 013.1-B5`, reverse test traces, `git diff --check` and both new probe files
+separately. No visual or qualification status changed.

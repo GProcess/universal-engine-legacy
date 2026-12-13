@@ -122,6 +122,62 @@ void discovery() {
     check(!calls.made && !calls.reads);
 }
 
+void empty_aggregate_scope() {
+    Counts calls;
+    constexpr Selector provider_only{"system.native"};
+    enum class Visibility { complete, removed, missing, member_only };
+    for (auto mode : {Visibility::complete, Visibility::removed, Visibility::missing,
+                      Visibility::member_only}) {
+        auto plan = baseline(calls);
+        // Keep reviewed contracts and visibility, with no bindings anywhere.
+        plan.providers.clear();
+        std::erase_if(plan.baseline, [mode](const Removal& key) {
+            if (key.access == Access::inspect)
+                return (mode == Visibility::missing && key.capability == os) ||
+                       (mode == Visibility::member_only && key.capability == info);
+            return key.access == Access::invoke || key.access == Access::activate ||
+                   key.access == Access::disclose_codes;
+        });
+        plan.baseline.push_back({Access::resolve_scope, {"other"}, info});
+        const bool reduce = mode == Visibility::removed || mode == Visibility::member_only;
+        Running host{reduce ? assemble(std::move(plan), {{Access::inspect, exact, os}})
+                            : assemble(std::move(plan))};
+        auto owner = host.context();
+        auto lease = owner.acquire().value();
+        const auto& caller = lease.caller();
+        const auto expected = mode == Visibility::complete ? Code::not_found : denied;
+        check_error(host.registry.describe(caller, os, exact), expected);
+        check_error(host.registry.describe(caller, info, exact), expected);
+        check_error(host.registry.describe(caller, info, {"other"}), Code::not_found);
+        for (auto scope : {Selector{}, provider_only}) {
+            check_error(host.registry.describe(caller, info, scope), expected);
+            check_error(host.registry.invoke<SystemInfoRead>(caller, scope), expected);
+        }
+        check(!calls.made && !calls.reads);
+    }
+
+    // A hidden absence on a third instance must also prevent revealing ambiguity.
+    auto plan = baseline(calls);
+    plan.providers.emplace_back(system_provider(factory(calls), "system.native", "second"),
+                                system_provider({}, "system.native", "second"), accepted);
+    constexpr Selector absent{"system.native", "absent"};
+    for (auto id : system_reads) {
+        plan.baseline.push_back({Access::inspect, {"system.native", "second"}, id});
+        plan.baseline.push_back({Access::inspect, absent, id});
+    }
+    Running host{assemble(std::move(plan), {{Access::inspect, absent, SystemCpuRead::id}})};
+    auto owner = host.context();
+    auto lease = owner.acquire().value();
+    const auto& caller = lease.caller();
+    check(host.registry.describe(caller, info, exact).has_value());
+    for (auto scope : {Selector{}, provider_only}) {
+        check_error(host.registry.describe(caller, os, scope), Code::ambiguous);
+        check_error(host.registry.describe(caller, info, scope), denied);
+        check_error(host.registry.invoke<SystemInfoRead>(caller, scope), denied);
+    }
+    check(!calls.made && !calls.reads);
+}
+
 void disclosure() {
     for (bool allowed : {false, true}) {
         Counts calls;
@@ -289,6 +345,7 @@ int main() {
     owner_matrix();
     reductions_and_effects();
     discovery();
+    empty_aggregate_scope();
     disclosure();
     startup();
     malformed();

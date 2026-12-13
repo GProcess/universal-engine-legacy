@@ -192,8 +192,12 @@ Inspect supports both forms. Activation, invocation and disclosure require match
 and visible keys. Reject inconsistent fields or unknown Access. Visibility includes all
 direct members. Compute completeness after reductions against every actual binding regardless
 of state, including disabled siblings. An explicit scope entitlement can cover zero matches.
-Removing exact absence knowledge closes its short scopes. Absence alone grants nothing. Removing invocation can leave discovery intact. Removing
-activation affects future lazy acquisition. Active use still checks invocation. Both planned
+Check each reviewed exact aggregate key and all its direct members even where that
+aggregate is absent. Removing exact knowledge of a member closes the covering aggregate
+scopes even without an exact aggregate entitlement. This affects the capability-only
+scope and that provider's scope. An independently complete provider retains its own
+visibility. Absence alone grants nothing. Removing invocation can leave discovery intact.
+Removing activation affects future lazy acquisition. Active use still checks invocation. Both planned
 Runtime IDs are excluded from executable policy. Only `Reason::permitted` maps to allow.
 Ordinary refusals give deny. Evaluation faults give uncertain. Both refuse access.
 

@@ -201,12 +201,21 @@ Result<void> build(Policy& policy, const Plan& plan, const std::vector<Provider>
     for (auto& right : policy.rights) {
         if (right.access != Access::resolve_scope || !right.enabled)
             continue;
-        // Removing explicit absence knowledge must also close a matching short scope.
+        // Absence is protected too. Check reviewed exact keys even without a binding,
+        // and revoked member keys even without an explicit exact aggregate key.
+        const auto* contract = find(policy, right.capability);
         for (const auto& key : policy.rights) {
-            if (key.access == Access::inspect && !key.enabled &&
-                key.capability == right.capability &&
-                (right.provider.empty() || key.provider == right.provider))
+            if (key.access != Access::inspect ||
+                (!right.provider.empty() && key.provider != right.provider))
+                continue;
+            const auto& id = key.capability;
+            if ((id == right.capability && !policy.visible({key.provider, key.instance}, id)) ||
+                (!key.enabled && contract &&
+                 std::ranges::any_of(contract->requirements.members,
+                                     [&](const auto& member) { return member.id == id; }))) {
                 right.enabled = false;
+                break;
+            }
         }
         for (const auto& p : providers) {
             const auto scope = Review::scope(p);

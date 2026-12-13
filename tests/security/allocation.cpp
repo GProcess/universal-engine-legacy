@@ -1,33 +1,12 @@
+#include "allocation_probe.hpp"
 #include "check.hpp"
 #include "identifier.hpp"
 
-#include <cstdlib>
 #include <limits>
 #include <new>
 
 namespace {
-constinit thread_local std::size_t allocations{}, bytes{}, fail_size{};
-}
-
-void* operator new(std::size_t size) {
-    ++allocations;
-    bytes += size;
-    if (fail_size && size >= fail_size) {
-        fail_size = 0;
-        throw std::bad_alloc{};
-    }
-    if (auto* memory = std::malloc(size ? size : 1))
-        return memory;
-    throw std::bad_alloc{};
-}
-void operator delete(void* memory) noexcept {
-    std::free(memory);
-}
-void operator delete(void* memory, std::size_t) noexcept {
-    std::free(memory);
-}
-
-namespace {
+using namespace allocation_probe;
 using namespace security_test;
 using Clock = std::chrono::steady_clock;
 
@@ -171,6 +150,14 @@ void lists() {
     check(!probe.made && !probe.read);
 }
 
+void probe_control() {
+    // Call the replacement directly so allocation elision cannot remove the control.
+    const auto count = allocations, size = bytes;
+    void* memory = ::operator new(37);
+    ::operator delete(memory);
+    check(allocations == count + 1 && bytes == size + 37);
+}
+
 void faults() {
     Counts calls;
     auto input = baseline(calls);
@@ -295,6 +282,7 @@ void benchmarks() {
 } // namespace
 
 int main(int argc, char** argv) {
+    probe_control();
     if (argc == 2 && std::string_view{argv[1]} == "--measure")
         benchmarks();
     else {
