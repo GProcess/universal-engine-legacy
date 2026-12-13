@@ -9,13 +9,17 @@ stable associations, immutable grants, reductions, review and [fixed limits](aut
 [Local assertions](../evidence/policy.md) cover simulated execution only. Future limits
 require separate review.
 
+The [013.2 decisions](../design/013.2.md) resolve the portable mechanism for D1–D12,
+H2–H4 and the applicable parts of H9–H11. [Local checks](../evidence/enforcement.md)
+address H13–H18 only for simulated reads. OBS-01/02/05/06/07 have portable coverage.
+OBS-11/12 still need real control transitions and audit evidence. The proof seam grants
+no rights. Native, transport, storage and independent integration reviews remain open.
+
 ## Decisions still required
 
 | Before | Problem and IDs | Recommendation for review | Alternative and trade-off | Required experiment |
 | --- | --- | --- | --- | --- |
 | Native integration | Native evidence, owner bootstrap and refresh | Establish verified domains and platform-specific restrictions | Broader profiles need separate review | Prove namespace, token, endpoint and renewal behavior |
-| 013.2 | Targeted waiter notification | Retain stable leases through wake and release | A generation scheme needs wrap proof | Race invalidation, wake, expiry and teardown |
-| 013.2 | Linearization D1–D9 H2 H4 | Review a short shared internal admission lock for context, Runtime and proof transitions, with publication eligibility ordered there too. Simplifies race proof | Ordered separate locks may reduce contention but require explicit hierarchy and reentry analysis | Specify lock order, no-fail transition and reservation lifetime. Force both race orders for activation, invocation, publication and stop |
 | 013.3 and 013.4 | Proof lifetime E7–E11 H5 | Reserve pinned capacity before write, bind single-use proof to attempt and health generation, abandon uncommitted expiring attempts to protect caps | Revalidate individual reservations on health changes for fewer aborts at higher complexity | Race expiry, invalidation, rotation and recovery. Crash before and after commitment. Check release on every path |
 | 013.3 and 013.4 | Loss policy E12–E15 G14 H6 | Start with zero degraded client allowance until measured loss/time budgets justify limited reads. Verify recovery by synchronized probe and integrity checks | Explicit count and time windows preserve availability but require saturation accounting | Force repeated failure, counter saturation, false recovery and budget exhaustion |
 | 013.3 | Storage qualification E9 E11 E15 H7 | Qualify specific local filesystems and handle-relative operations first. Bound scans, reconcile age at startup and suspend dependent writes on uncertain expiry | Broader filesystem support and persisted clock history raise metadata and recovery cost | Prove permissions, exclusive access, metadata sync, clock jumps, offline expiry, partial tails and interior corruption per OS |

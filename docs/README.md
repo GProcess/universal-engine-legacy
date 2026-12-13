@@ -46,7 +46,10 @@ Follow [DD006](design/DD006.md) through the [planned daemon](security/architectu
 to [approval gates](security/verification.md) and [local evidence](evidence/security.md).
 Use [catalog status](capabilities.md) to check what exists today.
 
-For the local slice follow the [18 technical decisions](design/013.1.md), the
+For the [integrated policy](evidence/README.md#push-40) follow the [18 technical decisions](design/013.1.md), the
 [host contract](security/authorization.md#portable-policy-contract) and the
 [simulated tests and measurements](evidence/policy.md). The [integrated specification](evidence/README.md#push-35)
 predates these tests.
+
+Review the [17 coordination decisions](design/013.2.md), [lock order](security/authorization.md#coordinated-admission)
+and [local evidence](evidence/enforcement.md) before integrating the controlled read path.

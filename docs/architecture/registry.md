@@ -208,22 +208,24 @@ sequenceDiagram
 ```
 
 A visit tracks consumer work through preflight. A visible typed attempt reserves global and
-instance capacity together before operation authorization and queueing. It holds both until
-dispatch exits. Each instance admits one exclusive executor. Waiting releases the state mutex.
+instance capacity together before operation authorization and queueing. It holds both through
+result transfer or disposal. Each instance admits one exclusive executor. Waiting releases
+the state mutex.
 After waiting, check visibility and the grants needed for the next action. Recheck again after
 activation. No caller borrows another's grants. Independent instances can overlap.
 
 The final `commit_action` check under the Runtime state mutex orders each effect against
 stop acceptance. Once it succeeds the action may run even if stop arrives before the call
 enters provider code. Startup uses the starting state for eager factories. Workload commits
-require running and a successful component start. The only nested order is registry then
-Runtime. Runtime releases its lock before hooks and token dispatch. Registry releases its
-lock before policy, factory, invocation, cleanup and provider destruction. Never reenter
+require running and a successful component start. Legacy code nests Registry then
+Runtime. Secured calls can also hold context state between them for
+[coordinated admission](../security/authorization.md#coordinated-admission). Runtime releases
+its lock before hooks and token dispatch. Registry releases its lock before policy, factory, invocation, cleanup and provider destruction. Never reenter
 dispatch, drive lifecycle or wait for dependent work from those hooks.
 
-A waiter observes its instance generation before unlocking. Release and a scoped stop callback
+A legacy waiter observes its instance generation before unlocking. Release and a scoped stop callback
 advance and notify it. Late registration also wakes the waiter. The callback takes no state lock,
-performs no cleanup and cannot throw. Deregister outside locks before leaving the wait. No
+performs no cleanup and cannot throw. Destroy the callback outside locks before leaving the wait. No
 permanent workers, fairness or latency guarantees. Stop wakes waiters independently of
 `finish_stop()`. Committed calls can cooperate via their token. Reserve `cancelled` for
 confirmed cancellation. Noninterruptible DD002 reads drain normally.
@@ -282,9 +284,11 @@ Build mode, instrumentation, scheduling and host load affect samples. No timing 
 ## Production boundary
 
 The [DD006 owner matrix](../security/authorization.md#policy-and-owner-matrix) and
-[joint commitment](../security/authorization.md#commitment-order) are planned daemon
-requirements. The current trusted callback and Runtime checks provide no joint revocation
-point. Preserve separate visibility, activation, aggregate and disclosure checks.
+[joint commitment](../security/authorization.md#coordinated-admission) apply locally
+to reviewed simulated reads. A legacy Authority alone provides no joint revocation point.
+The private adapter ties the reviewed state to each visit. The visit covers owned metadata
+and the typed frame through final transfer. Activation, invocation and publication have
+separate gates. Suppression leaves actual execution and quarantine diagnostics intact.
 
 The [portable adapter](../security/authorization.md#portable-policy-contract) shares the
 [identifier parser](../../src/identifier.hpp). A private [composition review](../../src/security_policy.cpp)

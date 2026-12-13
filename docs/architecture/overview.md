@@ -9,7 +9,8 @@ PR #7 integrated [DD004](runtime.md#lifecycle-and-ownership).
 PR #8 integrated [DD005](registry.md). Registry depends on Runtime.
 SystemRegistry depends on Registry. The host chooses whether to link SystemNative.
 Optional [Security](../security/authorization.md#portable-policy-contract) also depends on Registry.
-Only the controlled System composition tests combine Security and SystemRegistry.
+The [private admission state](../../src/admission.hpp) has no Security dependency.
+Only the controlled System compositions combine Security and SystemRegistry.
 The daemon, identity service, production grants and runtime controls are planned.
 The [capability catalog](../capabilities.md) records implementation status,
 identifiers, and verified platform coverage.

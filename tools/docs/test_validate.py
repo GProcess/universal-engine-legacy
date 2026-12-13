@@ -11,6 +11,7 @@ from unittest.mock import patch
 import validate as v
 
 POLICY_IDS = v.EXPECTED["013.1"]
+ENFORCEMENT_IDS = v.EXPECTED["013.2"]
 SECURITY_IDS = v.EXPECTED["DD006"]
 
 
@@ -89,7 +90,7 @@ class AggregateTests(unittest.TestCase):
 
     def test_summaries(self):
         self.assertEqual(self.issues(self.rows), ["history-gap"])
-        for pr in (9, 10):
+        for pr in (9, 10, 11):
             row = next(r for r in self.rows if r["pr"] == pr)
             rest = [r for r in self.rows if r is not row]
             self.assertIn("history", self.issues(rest))
@@ -99,10 +100,10 @@ class AggregateTests(unittest.TestCase):
 
     def test_repeated_job(self):
         for row in self.rows:
-            if row["pr"] not in (9, 10):
+            if row["pr"] not in (9, 10, 11):
                 continue
             for job in (row["documentation"], row["jobs"][0]):
-                extra = dict(self.rows[0], pr=11, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
+                extra = dict(self.rows[0], pr=12, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
                 self.assertIn("history", self.issues(self.rows + [extra]))
 
 
@@ -186,21 +187,41 @@ class DocumentationTests(unittest.TestCase):
         self.put("README.md", "[Design](" + self.path + ") [Security](" + path + ")")
         v.EXPECTED["DD006"] = SECURITY_IDS
 
-    def policy_cycle(self):
-        path = "docs/design/013.1.md"
-        self.nodes.append(dict(self.nodes[0], id="013.1", target=path))
+    def policy_cycle(self, cycle="013.1", count_b=8, expected=POLICY_IDS):
+        path = f"docs/design/{cycle}.md"
+        self.nodes.append(dict(self.nodes[0], id=cycle, target=path))
         entries = []
-        for group, count in (("A", 10), ("B", 8)):
+        for group, count in (("A", 10), ("B", count_b)):
             for n in range(1, count + 1):
-                key = f"013.1-{group}{n}"
-                self.nodes.append(dict(self.first, id=key, cycle="013.1", defined_by=["013.1"],
+                key = f"{cycle}-{group}{n}"
+                self.nodes.append(dict(self.first, id=key, cycle=cycle, defined_by=[cycle],
                                        target=path + "#" + key.lower()))
                 entries.append(f'<a id="{key.lower()}"></a>\n### {key} · Policy\n'
                                '[proof](../../README.md) [exercise](../../suite.cpp) `exercise`')
         self.put(path, "\n".join(entries))
         self.put("README.md", "[Design](" + self.path + ") [Policy](" + path + ")")
-        v.EXPECTED["013.1"] = POLICY_IDS
+        v.EXPECTED[cycle] = expected
         return path, entries
+
+    def test_enforcement_manifest(self):
+        path, entries = self.policy_cycle("013.2", 7, ENFORCEMENT_IDS)
+        report = self.audit("013.2-B7")
+        self.assertEqual(report["totals"]["errors"], 0, report)
+        self.assertEqual(report["cycles"]["013.2"]["defined"], 17)
+        self.put(path, "\n".join(entries[:-1]))
+        self.expect("manifest")
+        self.put(path, "\n".join(entries + [entries[-1].replace("B7", "B8")]))
+        self.expect("manifest")
+        self.put(path, "\n".join(entries + [entries[-1]]))
+        self.expect("multiplicity")
+
+    def test_enforcement_trace(self):
+        path, entries = self.policy_cycle("013.2", 7, ENFORCEMENT_IDS)
+        self.put(path, "\n".join(entries).replace("013.2-b7", "013.2-b8"))
+        self.expect("identity")
+        self.put(path, "\n".join(entries))
+        self.nodes[-1]["related_to"] = ["DD001-A1"]
+        self.expect("trace")
 
     def test_policy_definitions(self):
         path, entries = self.policy_cycle()

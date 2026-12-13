@@ -78,8 +78,8 @@ requires [gate resolution](docs/security/verification.md) and separate authoriza
 | Task | Scope and acceptance boundary | Dependency and status |
 | --- | --- | --- |
 | 013.0 | Specification, traceability, evidence and offline checks only | Integrated in [PR #10](docs/evidence/README.md#push-35) |
-| 013.1 | Portable identity, host association, restrictive grants and Authority adapter. Negative tests with simulated evidence only | [Local checks](docs/evidence/policy.md), review and integration pending |
-| 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | After 013.1, planned |
+| 013.1 | Portable identity, host association, restrictive grants and Authority adapter. Negative tests with simulated evidence only | Integrated via [PR #11, push #40](docs/evidence/README.md#push-40) |
+| 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | [Local implementation](docs/evidence/enforcement.md), owner review pending |
 | 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | After 013.0, coordinate proof with 013.2, planned |
 | 013.4 | Trusted host integration, native process profile, audited controls, safety stop and lifecycle tests | After 013.2 and 013.3, planned |
 

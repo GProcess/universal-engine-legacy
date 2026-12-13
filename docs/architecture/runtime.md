@@ -320,3 +320,7 @@ Safety stop acceptance must proceed despite blocked storage. Share the original 
 stop never resets it. Respect native deadlines and report overruns. No forced-kill cleanup
 guarantee, unsafe detachment or destruction. Fatal integrity uncertainty including failed
 identity restoration may require immediate termination.
+
+The [controlled Registry](../security/authorization.md#coordinated-admission) reuses the
+existing Runtime mutex check. Stop interrupts uncommitted calls and leaves committed
+reads and their final disclosure checks within visit drainage. No client stop path exists.

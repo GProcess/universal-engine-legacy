@@ -1,12 +1,13 @@
 #pragma once
 
+#include "admission.hpp"
 #include <universal/security.hpp>
 
 #include <mutex>
 
 namespace universal::security {
 
-constexpr std::size_t contexts = 64, grants = 256, reductions = 256, contracts = 256,
+constexpr std::size_t contexts = detail::Admissions::capacity, grants = 256, reductions = 256, contracts = 256,
                       bindings = 256, entries = 256, per_list = 16, nested = 4096,
                       text_bytes = 1048576;
 
@@ -46,18 +47,16 @@ class Evidence {
     Facts facts_;
 };
 
-struct Entry {
-    explicit Entry(Evidence proof) : evidence(proof) {
+struct Entry : detail::Association {
+    Entry(Evidence proof, const Principal& principal) : evidence(proof) {
+        owner = proof.principal() == principal;
     }
     Entry(const Entry&) = delete;
     Entry& operator=(const Entry&) = delete;
-    Caller caller;
     const Evidence evidence;
-    bool valid{true};
     // Leave room for all context handles and host/Registry references even with
     // a signed 32-bit shared ownership count on the target implementations.
     static constexpr auto max_leases = INT32_MAX / (contexts + 1);
-    std::uint32_t leases{};
     bool owned{true};
 };
 
@@ -80,12 +79,20 @@ struct Policy {
     bool visible(Selector, std::string_view) const;
 };
 
-struct State {
+struct State : detail::Admissions {
     explicit State(Policy&& value) : policy(std::move(value)) {
     }
     const Policy policy;
-    std::mutex mutex;
     std::array<std::optional<Entry>, contexts> slots;
+    void reclaim(std::size_t index) noexcept {
+        auto& slot = slots[index];
+        if (!slot->owned && !slot->leases) {
+            if (slot->requests || slot->waiters)
+                std::terminate(); // Broken lease lifetime.
+            associations[index] = nullptr;
+            slot.reset();
+        }
+    }
     Reason evaluate(const AccessRequest&) noexcept;
     Decision decide(const AccessRequest&) noexcept;
 };
@@ -109,6 +116,7 @@ struct Plan {
     std::vector<Contract> actual, expected;
     std::vector<Acquisition> providers;
     std::vector<Removal> baseline;
+    RegistryLimits limits{};
 };
 
 struct Composition {

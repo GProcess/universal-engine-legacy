@@ -32,3 +32,10 @@ Reviewed source and text equivalents for the changed invocation diagram only.
 No Mermaid CLI on PATH. Rendered, print and assistive-technology reviews remain open.
 Linux was outside this local Windows run. No native security implementation, IPC,
 security qualification or performance measurement was exercised.
+
+## Provenance clarification on 13 December 2026
+
+The supplied Task 013.2 correction limits the comparison above to the approved continuity
+record for all 109 A, 109 B and 20 C entries. That review did not independently verify each
+original questionnaire. See [DD006](../design/DD006.md) for reconstructed A–G material
+and directly available group H. No decision or local test result changes.

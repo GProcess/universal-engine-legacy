@@ -194,3 +194,12 @@ The original Windows Python commands passed 33 tests. Human and JSON validation 
 same two warnings about visual review and missing historical data. Checked
 `--lookup 013.1-B5`, reverse test traces, `git diff --check` and both new probe files
 separately. No visual or qualification status changed.
+
+## Integration reconciliation on 13 December 2026
+
+The owner-provided corrective report covers MSVC 19.51 and Fedora GCC 16.2.1.
+Each passed 24 Debug, 24 Release, 21 Security OFF and 21 SystemNative OFF tests
+(90 each, 180 executions) with 33 Python tests reported separately. The measurements
+above remain scoped to those runs. [Independent integrated evidence](README.md#push-40)
+closes Task 013.1 without retroactively expanding this local review. Sanitizer and
+real OS synchronization fault coverage were outstanding at integration.

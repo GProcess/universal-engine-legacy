@@ -142,5 +142,53 @@
       "errors": 0,
       "warnings": 2
     }
+  },
+  {
+    "task": "013.1",
+    "pr": 11,
+    "run": 49128893992,
+    "number": 40,
+    "sha": "0244b106db7ca848ecfcd8e430058088662bceb6",
+    "source": "Supplied independent PR #11 integration review, 13 December 2026",
+    "jobs": [
+      {
+        "id": 151127061263,
+        "os": "windows-latest",
+        "preset": "debug",
+        "passed": 24,
+        "seconds": 2.62
+      },
+      {
+        "id": 151127060377,
+        "os": "windows-latest",
+        "preset": "release",
+        "passed": 24,
+        "seconds": 2.56
+      },
+      {
+        "id": 151127060430,
+        "os": "ubuntu-latest",
+        "preset": "debug",
+        "passed": 24,
+        "seconds": 0.39
+      },
+      {
+        "id": 151127060353,
+        "os": "ubuntu-latest",
+        "preset": "release",
+        "passed": 24,
+        "seconds": 0.34
+      }
+    ],
+    "documentation": {
+      "id": 151127060006,
+      "python_passed": 33,
+      "unittest_seconds": 0.256,
+      "documents": 53,
+      "links": 2424,
+      "nodes": 520,
+      "errors": 0,
+      "warnings": 2
+    }
   }
 ]

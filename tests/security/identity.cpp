@@ -135,7 +135,8 @@ void concurrent_invalidation() {
     auto lease = second.acquire().value();
     check(host.registry.list(lease.caller())->size() == 6);
     gate.release();
-    check(joined(work).has_value());
+    check_error(joined(work), Code::permission_denied);
+    check(calls.reads == 1);
     calls.gate = nullptr;
     check(host.registry.invoke<SystemOsRead>(lease.caller()).has_value());
     check(calls.made == 1 && calls.reads == 2);

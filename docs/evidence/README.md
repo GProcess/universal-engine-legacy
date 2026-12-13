@@ -291,3 +291,41 @@ Excluded from integrated totals, branch push #33 (49114039092) ran on reviewed h
 `6098418a70cee6c9ec2033aba677d29ff83a7d73` and PR #34 (49114604150) ran on
 synthetic merge `f4f05cf107f606bf809c65ff8ce6a33852ff556e`. Both passed five jobs,
 84 CTest executions and 29 Python tests each. None included the [013.1 implementation](policy.md).
+
+## Push 40
+
+The supplied independent GitHub review of 13 December 2026 records the authorized
+[PR #11](https://github.com/GProcess/universal-engine/pull/11) squash into main.
+Two commits became `0244b106db7ca848ecfcd8e430058088662bceb6`, titled
+`feat: add portable identity and authorization policy (#11)`, from
+`ec1bd207932d3d104fece5c6a6f076ade3893161`. The branch was absent at review.
+Local Git confirmed 36 files, +2,736/−105, and the GitHub main lookup matched the
+integrated base. Version remained 0.0.1. The supplied reviewer inspected checkout
+and logs for every successful job below. This reconciliation did not refetch logs.
+
+[Push #40](https://github.com/GProcess/universal-engine/actions/runs/49128893992)
+passed all five jobs at the integrated SHA. The [ledger](ci.json) pins only the push.
+The two earlier columns are independent preintegration runs, excluded from push totals.
+
+| Job | [Branch #38](https://github.com/GProcess/universal-engine/actions/runs/49128245770) ID / seconds | [PR #39](https://github.com/GProcess/universal-engine/actions/runs/49128512710) ID / seconds | Push #40 ID / seconds |
+| --- | --- | --- | --- |
+| Windows Debug | 151124968813 / 2.93 | 151125836087 / 3.18 | 151127061263 / 2.62 |
+| Windows Release | 151124968819 / 2.53 | 151125835987 / 2.82 | 151127060377 / 2.56 |
+| Ubuntu Debug | 151124968456 / 0.44 | 151125835969 / 0.51 | 151127060430 / 0.39 |
+| Ubuntu Release | 151124968712 / 0.33 | 151125836141 / 0.30 | 151127060353 / 0.34 |
+| Documentation | 151124968721 / 0.305 | 151125835725 / 0.162 | 151127060006 / 0.256 |
+
+Branch head `14e34a0a0a6ece1a42ef8e6e43b4016fdd3c45b0` and synthetic PR merge
+`4a6bb7d3e96e10f0427df7c01625c98906173e50` each passed the same cohort as the push.
+Each column represents four 24/24 CTest jobs including all three Security suites
+(96 repeated executions, MSVC 19.52.37029.0 and GNU 15.2.0) plus 33/33 Python tests.
+Documentation had 53 documents, 2,424 links, 520 nodes, zero errors and two warnings
+covering 16 diagrams and unavailable vote dates and raw series. Push #40 had 297
+detailed decisions. No individual test durations or native security qualification follow.
+
+[Run #37](https://github.com/GProcess/universal-engine/actions/runs/49126949337) at
+`c34fce6ded431d71271e29362abc42ba0769e844` failed GCC 15.2 Release compilation
+on `-Werror=mismatched-new-delete`. Three matrix jobs were canceled, including Ubuntu
+Debug despite 24 printed passes. Documentation passed 33 tests. Exclude this run.
+[R1 and R2](policy.md#review-follow-up) separated allocation replacements and fixed
+absent aggregate visibility. See [local enforcement](enforcement.md) separately.
