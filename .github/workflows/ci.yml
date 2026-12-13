@@ -52,8 +52,8 @@ jobs:
         run: |
           test "$(findmnt -no FSTYPE -T "$GITHUB_WORKSPACE")" = ext4
           "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
-          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-          cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests ipc_probe ipc_protocol
       - name: Build Audit on Windows without persistent storage
         if: runner.os == 'Windows'
         shell: cmd
@@ -62,11 +62,13 @@ jobs:
           call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           set "VCPKG_ROOT=%GITHUB_WORKSPACE%\.vcpkg"
           call "%GITHUB_WORKSPACE%\.vcpkg\bootstrap-vcpkg.bat" -disableMetrics || exit /b 1
-          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
-          cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests || exit /b 1
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
+          cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests ipc_probe ipc_protocol || exit /b 1
       - name: Exercise experimental foreground lifecycle on ext4
         if: runner.os == 'Linux'
         run: python3 -B tests/audit/foreground.py build/${{ matrix.preset }}/universal
+      - name: Test native IPC or elevated Windows refusal
+        run: ctest --preset ${{ matrix.preset }} --no-tests=error -R "^ipc_"
       - name: Run Audit tests
         run: ctest --preset ${{ matrix.preset }} --no-tests=error -R "^audit_"
 

@@ -4,6 +4,7 @@
 
 | Capability | Status | Available interface | CTest coverage |
 | --- | --- | --- | --- |
+| Check local protocol compatibility | Optional experimental Windows and Linux x64 IPC | [C++ one-shot hello](architecture/ipc.md#isolated-hello) | `ipc_native`, `ipc_protocol` |
 | Inspect the current system | Implemented with SystemNative | [`universal local system info`](guides/start.md#try-the-cli) | `cli_local_system`, `cli_output`, `cli_invalid` |
 | Display usage | Implemented | CLI `--help` or invocation without arguments | `cli_help`, `cli_no_args` |
 | Report the engine version | Implemented | CLI `--version` and C++ `universal::version()` | `cli_version`, `core` |

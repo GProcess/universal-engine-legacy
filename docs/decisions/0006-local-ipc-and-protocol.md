@@ -1,6 +1,6 @@
 # ADR 0006 Local IPC and protocol
 
-**Accepted architectural decision** · Implementation planned · Round 07
+**Accepted architectural decision** · Isolated hello implemented · Round 07
 
 Use minimal common transport interfaces with Windows Named Pipes on Windows and Unix Domain
 Sockets on compatible Unix-like systems. Scope endpoint identities to the OS user and engine
