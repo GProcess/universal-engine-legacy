@@ -17,8 +17,8 @@ PR #6 integrated the native C++ implementation. [DD005](registry.md) adds local 
 activation and authorized typed operations for trusted hosts. IPC invocation remains planned.
 
 Start with built-in defaults, optional TOML, configurable provider activation, human-readable CLI
-output with optional JSON, and console logging. Configure persistent logging in a later release
-and introduce persistence when a concrete need exists. Keep defaults and configuration validation
+output with optional JSON, and console logging. Defer persistent ordinary logging.
+The first usable release requires separate persistent security audit. Keep defaults and configuration validation
 explicit. The [IPC specification](ipc.md) defines the accepted transport and application protocol.
 Exact wire types and configuration precedence and validation details remain open.
 
@@ -281,3 +281,42 @@ service managers and native mechanisms where appropriate.
 
 See the [open design questions](overview.md#open-design-questions) for execution, benchmarking,
 and deployment details that require further design.
+
+## Secure host
+
+[DD006 G](../design/DD006.md#dd006-g1) specifies planned behavior. Preserve all six
+RuntimeState values. Host readiness additionally requires the applicable security and
+interface guarantees. Withdraw affected readiness on loss. Isolate a caller or optional
+provider failure, close dependent admissions on authority failure and permit degraded reads
+or discovery only under [bounded audit rules](../security/audit.md#health-and-loss).
+
+| Phase | Host obligations |
+| --- | --- |
+| Private initialization | Verify effective native execution profile, validate configuration, construct immutable policy, initialize required audit and validate trusted composition. Earlier private acquisitions must admit nobody. |
+| Start | Start Runtime, verify protected IPC and only then announce readiness. On essential failure close admission, report via audit or bounded fallback and roll back in reverse dependency order. |
+| Accept stop | Close business admission at the transition to stopping. Notify callbacks and wake waiters outside critical locks. |
+| Drain | Drain committed work per contract, allow only bounded eligible publication, invalidate contexts and release after references drain. |
+| Finish | Reverse cleanup with audit alive through actual terminal recording where possible. Preserve first terminal cause. |
+| Restart | Start fresh with new policy, contexts and run correlation. No restored transient rights, automatic mutation replay or foreground supervisor. |
+
+G7 approves two Runtime-owned operations. Each requires verified identity, its distinct
+[scoped permission](../security/authorization.md#policy-and-owner-matrix), synchronized
+intent and [joint commitment](../security/authorization.md#commitment-order).
+
+- `runtime.logging.level.set` orders concurrent changes at the actual level update.
+  Accept trace, debug, info (default), warning, error, critical and off. A same-level
+  success still requires authorization and audit. Affect only this run and instance.
+  Neither persistent configuration nor audit changes.
+- `runtime.shutdown` orders validity with actual stop acceptance and admission closure.
+  A prior boolean check is insufficient. Offer bounded acknowledgment while eligible.
+  Acceptance differs from progress and completion. Never reopen admission or wait
+  indefinitely for the client. A lost reply can leave client knowledge indeterminate.
+
+Native console controls, SIGINT/SIGTERM where applicable and internal safety stops have
+a separate path unreachable by client flags. Do not assume sender attribution. Notify
+safe execution context without arbitrary C++, cleanup or audit in unsafe handlers.
+Safety stop acceptance must proceed despite blocked storage. Share the original monotonic
+5,000 ms cooperative budget across relevant phases including transport and audit. Repeated
+stop never resets it. Respect native deadlines and report overruns. No forced-kill cleanup
+guarantee, unsafe detachment or destruction. Fatal integrity uncertainty including failed
+identity restoration may require immediate termination.

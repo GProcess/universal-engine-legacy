@@ -99,3 +99,12 @@ Errors block integration. Warnings invite editorial review of orphans, known gap
 visuals. The tool checks image alternative presence and Mermaid accessibility fields.
 Review meaning, keyboard and print usability, rendering, factual claims, source assertions,
 evidence strength and security independently. No embedded example runs during validation.
+
+## DD006 coverage
+
+Check A8/B11/C12/D12/E16/F16/G16/H18 independently of the 170 historical decisions.
+The 279 decisions exclude observations and invariants indexed as sections. Look up
+`DD006-A1`, `DD006-H18` or `SEC-INV-09`. Task membership records documentary origin,
+with no integration revision for 013.0. Omitted availability makes no support claim.
+The separate [PR #9 summary](../evidence/README.md#push-32) is pinned as reviewed
+aggregates with a distinct Python job.

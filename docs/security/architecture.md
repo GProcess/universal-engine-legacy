@@ -43,24 +43,29 @@ result for the caller. The sequence describes the decision order, with mechanism
 ```mermaid
 sequenceDiagram
     accTitle: Target capability invocation and authorization
-    accDescr: The engine checks identity and grants before invoking an operation. Denied or uncertain requests stop at the engine.
+    accDescr: Identity and grants precede required intent and joint admission. Only committed operations execute. Disclosure requires separate admission.
     participant C as Local client
     participant E as Engine trust boundary
     participant O as Provider or runtime operation
     C->>E: Request a capability operation
     Note over E: Establish OS identity and authorize the requested effects
     alt Denied or uncertain identity or permission
-        E-->>C: Filtered denial
+        opt Response eligible
+            E-->>C: Filtered denial
+        end
     else Explicit authorization
-        E->>O: Execute authorized operation
+        Note over E: Require applicable durable intent and joint admission
+        E->>O: Execute only after commitment
         O-->>E: Outcome
-        E-->>C: Filtered outcome
+        opt Disclosure admitted for valid context
+            E-->>C: Filtered outcome
+        end
     end
 ```
 
 ## Privilege separation
 
-Keep the daemon unprivileged by default. Place any privileged helper in a separate, minimal,
+Reject privileged v0.1.0 startup. Place any privileged helper in a separate, minimal,
 optional component that exposes only explicit operations. Require explicit installation and
 appropriate administrator consent for privileged components. Require independent uninstallation
 from the engine where feasible. Follow platform signing rules and use restricted interfaces,
@@ -111,7 +116,7 @@ for boundary requirements. The grant and enforcement mechanisms remain open.
 
 Use established secret storage mechanisms. Keep secrets out of ordinary logs and redact them
 from audit records. Keep security audit events independent of ordinary logging thresholds,
-including `off`. Audit persistence, protection, and failure policy remain open. Retain the opt-in
+including `off`. Apply the [persistent audit contract](audit.md). Retain the opt-in
 telemetry policy from [ADR 0001](../decisions/0001-foundations.md).
 
 ## Integrity and assurance
@@ -163,3 +168,43 @@ flowchart LR
 
 Exact enforcement, integrity, distribution, and deployment mechanisms remain in
 [open design questions](../architecture/overview.md#open-design-questions).
+
+## Official daemon
+
+[DD006](../design/DD006.md) refines the foundation. The generic trusted host remains
+available. Production identity, immutable policy and independent audit are mandatory
+for the planned daemon. Never substitute a legacy callback when a guarantee is missing.
+Follow [identity and enforcement](authorization.md), [durability](audit.md),
+[Runtime ordering](../architecture/runtime.md#secure-host) and [approval gates](verification.md).
+The sequence above elides refusal after an initial allow. Failure to establish durable
+intent or final admission suppresses execution. Denials also require eligible disclosure.
+
+## Secure Interaction
+
+Group F defines future optional work independent of Core and the main UI. Qualify
+authentication, authority, presence, verification, protected output and input, specific
+consent and elevation separately. Require all applicable guarantees. Neither a signed
+challenge nor native elevation establishes informed business consent.
+
+The owner highlighted application-created [Windows desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops)
+independent of [UAC](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works).
+The design review confirmed the [KeePass 2.x example](https://keepass.info/help/base/security.html).
+Norton remains unverified. Prototype desktop creation, ACLs, switching, thread attachment
+and restoration later. Never access or imitate restricted Winlogon/UAC UI. Verify actual
+OS policy for native elevation. A future helper independently authorizes the exact request.
+
+Use established native verification without collecting raw biometrics. Evaluate Windows
+Hello, UserConsentVerifier, FIDO2/WebAuthn presence versus verification, PAM, polkit,
+Wayland compositor properties, Apple LocalAuthentication, Keychain and Secure Enclave,
+and Android BiometricPrompt and Keystore per property. No portability equivalence follows.
+
+Use a verified channel to a component in the proper session, separate where needed.
+Present the exact target, significant parameters and effects accessibly and distinguish
+engine UI. Bind consent to these, principal, context, instance/run, operation and contract,
+policy conditions, validity and applicable challenge. Recheck rights and evidence after
+interaction. Consume once by default at commitment. Reject changed, expired or reused proof.
+Bound duration, concurrency and repetition even for agents. Respect refusal, cancel safely
+on loss of eligibility and restore the environment after failure, crash or session change.
+Audit request, approval, refusal, expiry, consumption and anomalies without secrets.
+Deny if safeguards are absent. No automatic remote or ordinary prompt substitution.
+Explicit unattended grants suffice for v0.1.0.

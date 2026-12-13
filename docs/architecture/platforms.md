@@ -85,3 +85,14 @@ Planned rows have feature validation pending. macOS, BSD, Android,
 iOS, embedded systems, and additional platforms and architectures remain feasibility targets with
 no verified support recorded. Update the matrix as combinations are validated. A build establishes
 source portability for its configuration. Restricted targets may offer a subset of features.
+
+## Planned daemon qualification
+
+Under [G3](../design/DD006.md#dd006-g3), reject elevated/root or incompatible profiles
+with an explicit diagnostic, including unknown mandatory facts. Evaluate Windows token
+elevation and type, integrity, groups and privileges. Evaluate Linux real, effective and
+saved UIDs, effective, permitted and ambient capabilities and relevant namespaces.
+No account name, single field or nonzero UID suffices. No automatic privilege drop,
+elevation or intentional identity change beyond scoped inspection and restoration.
+Qualify process profile, [storage](../security/audit.md) and IPC peers independently
+per platform. Exact profiles await [approval](../security/verification.md).

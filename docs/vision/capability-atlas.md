@@ -41,3 +41,18 @@ approach, known constraints, and design status. Link evidence and the relevant
 [design track](subsystems.md#dedicated-design-tracks) as they become available. Add a catalog
 entry when a concrete contract or support decision needs tracking. Maintain the Atlas as
 documentation during this phase.
+
+## Native security candidates
+
+[Secure Interaction](../security/architecture.md#secure-interaction) includes future
+application-created protected desktops independent of UAC. The design review confirmed
+KeePass, while Norton remains unverified. Never imitate or enter the system secure
+desktop. Same-user compromise remains possible.
+
+| Platform | Inventory for component and profile review |
+| --- | --- |
+| Windows | DEP, ASLR, CFG, process mitigations, restricted tokens, AppContainer, integrity levels, ACLs, App Control for Business/WDAC, Secure Boot, HVCI, TPM, Windows Hello, VBS, DPAPI, Credential Manager, Event Log and ETW |
+| Linux | no_new_privs, seccomp, capabilities, namespaces, SELinux, AppArmor, Landlock, Secure Boot, IMA/EVM, TPM2, FIDO2, native secret services and keyrings, Linux Audit and journald |
+
+These are prospects only. Verify each guarantee independently. Never weaken host
+protections or install drivers without approval.

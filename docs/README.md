@@ -39,3 +39,9 @@ flowchart TD
     C -->|visibility| D[Caller view]
     C -->|per-call authorization| E[Typed operation]
 ```
+
+## Trace local security
+
+Follow [DD006](design/DD006.md) through the [planned daemon](security/architecture.md#official-daemon)
+to [approval gates](security/verification.md) and [local evidence](evidence/security.md).
+Use [catalog status](capabilities.md) to check what exists today.

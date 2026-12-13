@@ -60,3 +60,17 @@ warm-up and idle conditions.
 Publish contextualized measurements and visualizations where useful. Report uncertainty or missing
 data and revisit budget and threshold choices once evidence is available. Exact benchmark harnesses,
 enforced numeric budgets, and CI thresholds remain [open](overview.md#open-design-questions).
+
+## Security measurement plan
+
+[H15](../design/DD006.md#dd006-h15) retains all six aspirational targets. Never bypass
+security to meet them. Separate enforced caps and the default 16 MiB journal data budget
+from resident memory and installation size. Justify polling and idle workers.
+
+Measure readiness, identity creation/invalidation, single and aggregate evaluation,
+allowed and denied dispatch against comparable DD005 runs, commitment, event creation,
+write, sync, rotation and saturation separately. Record median and tail latency, throughput,
+CPU, wakeups, Working Set or RSS, binary, installation and data sizes. Publish revision,
+OS/architecture, hardware, compiler, flags, features, security profile, storage and sync
+method, workload, concurrency, warm-up, sample counts, windows and method. CI durations
+cannot qualify latency. Require measurements and owner review before binding thresholds.

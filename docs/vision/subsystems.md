@@ -122,3 +122,9 @@ integration type. Maintain the [Universal Capability Atlas](capability-atlas.md)
 cross-cutting architecture regularly to identify missing domains, requirements, risks, and
 opportunities. Prioritize concrete needs without delaying the first usable engine. Keep a common
 roadmap and use focused design sessions for unresolved subsystem questions.
+
+## Security and Trust sequence
+
+Follow the [local security tasks](../../ROADMAP.md#security-sequence). Keep advanced
+identity, privileged helpers, independent audit, attestation, protection profiles and
+[Secure Interaction](../security/architecture.md#secure-interaction) as separate future work.

@@ -38,6 +38,7 @@ BOUNDS = {
     "DD004": (5, 5, 6, 3, 3, 3, 3, 3, 3, 3, 3),
     "DD005": (3,) * 14,
     "DOC001": (3,) * 8,
+    "DD006": (8, 11, 12, 12, 16, 16, 16, 18),
 }
 EXPECTED = {
     cycle: {f"{cycle}-{chr(65 + group)}{i}" for group, count in enumerate(bounds)
@@ -562,8 +563,22 @@ class Audit:
         if not isinstance(runs, list) or not all(isinstance(r, dict) for r in runs):
             self.issue("history", "Expected an array of runs", HISTORY)
             return
-        ids = set()
+        # PR 9 has aggregate CTest counts and a separate documentation job.
+        # Pin the reviewed summary without inventing per-test timings.
+        summaries = [r for r in runs if r.get("pr") == 9]
+        if (len(summaries) != 1 or hashlib.sha256(
+                json.dumps(summaries[0], sort_keys=True).encode()).hexdigest()
+                != "f665ea501b3114197bf51b54314036d5b485683f1521772472f98fbc221bf062"):
+            self.issue("history", "PR 9 integrated summary differs from reviewed report", HISTORY)
+            return
+        summary = summaries[0]
+        if self.nodes.get("task-012.1", {}).get("revision") != summary["sha"]:
+            self.issue("revision", "012.1")
+        ids = {summary["documentation"]["id"]}
+        ids.update(job["id"] for job in summary["jobs"])
         for row in runs:
+            if row is summary:
+                continue
             if not self.valid_run(row):
                 self.issue("history", "Malformed run, configuration or test counts", HISTORY)
                 return
