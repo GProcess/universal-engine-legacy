@@ -102,6 +102,7 @@ to trusted fixtures. A forged structural value, foreign Caller, retired lease or
 scope must confer no access. Keep borrowed references within the host and include hidden
 siblings in composition review. Immutable reviewed metadata cannot constrain compromised
 factory code or detect native identity changes. A client retaining a lease can delay slot
-reuse. Bound client work separately and release references promptly. An invalidation can
-still follow the last successful check before dispatch or disclosure. Keep production
+reuse. Bound client work separately and release references promptly. [Joint admission](authorization.md#coordinated-admission)
+orders each factory, invocation and portable publication against invalidation. Already
+committed work can consume resources and an admitted return can outlive revocation. Keep production
 exposure closed pending the [remaining gates](verification.md).

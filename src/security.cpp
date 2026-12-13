@@ -33,7 +33,8 @@ Result<Context> Boundary::admit(const std::shared_ptr<State>& state, const Evide
     for (std::size_t i = 0; i < contexts; ++i) {
         if (!state->slots[i]) {
             // Fixed storage and nonthrowing handle transfer. No allocation after reservation.
-            state->slots[i].emplace(proof);
+            state->slots[i].emplace(proof, state->policy.owner);
+            state->associations[i] = &*state->slots[i];
             return Context{state, i};
         }
     }
@@ -52,15 +53,15 @@ Context::~Context() {
         return;
     std::lock_guard lock{state_->mutex};
     auto& slot = state_->slots[index_];
-    slot->valid = slot->owned = false;
-    if (!slot->leases)
-        slot.reset();
+    slot->invalidate();
+    slot->owned = false;
+    state_->reclaim(index_);
 }
 
 void Context::invalidate() const noexcept {
     if (state_) {
         std::lock_guard lock{state_->mutex};
-        state_->slots[index_]->valid = false;
+        state_->slots[index_]->invalidate();
     }
 }
 
@@ -89,8 +90,8 @@ Lease::~Lease() {
         return;
     std::lock_guard lock{state_->mutex};
     auto& slot = state_->slots[index_];
-    if (!--slot->leases && !slot->owned)
-        slot.reset();
+    --slot->leases;
+    state_->reclaim(index_);
 }
 
 const Caller& Lease::caller() const& {
@@ -114,7 +115,7 @@ Reason State::evaluate(const AccessRequest& request) noexcept try {
                 return Reason::invalidated;
             if (!slot->leases)
                 return Reason::unassociated;
-            if (slot->evidence.principal() != policy.owner)
+            if (!slot->owner)
                 return Reason::non_owner;
             associated = true;
             break;

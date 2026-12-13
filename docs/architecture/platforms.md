@@ -98,5 +98,6 @@ Qualify process profile, [storage](../security/audit.md) and IPC peers independe
 per platform. Exact profiles await [approval](../security/verification.md).
 
 The [local portable checks](../evidence/policy.md) exercise structural SID and scoped UID
-values in the same Windows process. Linux execution and native evidence for both systems
-remain open. Security can be built with SystemNative disabled.
+values in the same Windows process. [PR #11](../evidence/README.md#push-40) also passed Ubuntu x64.
+Track [local coordination checks](../evidence/enforcement.md) separately. Native evidence
+for both systems remains open. Security can be built with SystemNative disabled.

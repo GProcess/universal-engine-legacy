@@ -3,10 +3,24 @@
 
 #include <algorithm>
 
+#ifdef UNIVERSAL_ENFORCEMENT_TEST
+#include "enforcement_points.hpp"
+#endif
+
 namespace universal::detail {
 
 /// Compare private DD005 assembly metadata without publishing an introspection API.
 struct CompositionReview {
+    static auto seal(RegistryOptions options, const std::shared_ptr<security::State>& state) {
+        options.authority = Adapter{state, [](Admissions& domain, const AccessRequest& r) noexcept {
+                                        return static_cast<security::State&>(domain).decide(r);
+                                    }};
+        auto* domain = static_cast<Admissions*>(state.get());
+#ifdef UNIVERSAL_ENFORCEMENT_TEST
+        enforcement_test::alter(options, domain);
+#endif
+        return Registry::secured(std::move(options), domain);
+    }
     static const Descriptor& descriptor(const Contract& item) {
         return item.descriptor_;
     }
@@ -261,9 +275,9 @@ Result<Composition> Boundary::compose(const Evidence& owner, Plan&& plan,
     options.contracts = plan.actual;
     for (auto& provider : options.providers)
         Review::detach(provider);
-    options.authority = [state](const AccessRequest& request) { return state->decide(request); };
+    options.limits = plan.limits;
     // DD005 validates actual graph, versions, typed slots, unique keys and member coverage.
-    auto registry = make_registry(std::move(options));
+    auto registry = Review::seal(std::move(options), state);
     if (!registry)
         return std::unexpected{std::move(registry).error()};
     return Composition{std::move(state), std::move(*registry)};

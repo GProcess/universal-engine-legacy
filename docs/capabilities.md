@@ -23,7 +23,9 @@ for planned targets and current verification scope.
 The optional [Security library](security/authorization.md#portable-policy-contract) adds
 structural identity values and a controlled policy implementation for the six reads.
 `security_identity`, `security_policy` and `security_allocation` use simulated evidence.
-[Local results](evidence/policy.md) await review. No new callable capability is registered.
+[PR #11](evidence/README.md#push-40) integrated this policy. Local
+[coordinated admission](evidence/enforcement.md) adds security_enforcement and
+security_integrity for controlled reads. No new callable capability is registered.
 
 ## Planned foundation capabilities
 

@@ -98,3 +98,7 @@ Apply [native evidence limits](../security/authorization.md) and [qualification 
 Acquire actual peer and server evidence in the transport track. Order response admission
 against invalidation including shutdown acknowledgment. Preserve uncertainty after lost
 responses. Refresh, transfer, exposure, framing limits and public reply contracts remain open.
+
+A [portable publication](../security/authorization.md#publication-and-errors) admits a
+synchronous C++ return only. Revalidate separately at actual transport publication, including
+for partial data, metadata and errors. A refusal cannot establish whether an effect ran.

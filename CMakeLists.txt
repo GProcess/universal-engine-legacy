@@ -140,6 +140,20 @@ if(BUILD_TESTING)
             add_test(NAME security_${area} COMMAND ${target})
             set_tests_properties(security_${area} PROPERTIES TIMEOUT 30)
         endforeach()
+
+        # Compile the real dispatch and composition with private, unlocked test points.
+        add_executable(security_enforcement tests/security/enforcement.cpp
+            tests/security/allocation_probe.cpp src/registry.cpp src/security.cpp
+            src/security_policy.cpp src/system_registry.cpp)
+        target_compile_definitions(security_enforcement PRIVATE UNIVERSAL_ENFORCEMENT_TEST)
+        target_include_directories(security_enforcement PRIVATE src tests/security)
+        target_link_libraries(security_enforcement PRIVATE Universal::Runtime)
+        universal_warnings(security_enforcement)
+        add_test(NAME security_enforcement COMMAND security_enforcement)
+        add_test(NAME security_integrity COMMAND "${CMAKE_COMMAND}"
+            "-DPROGRAM=$<TARGET_FILE:security_enforcement>" -P
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/security/integrity.cmake")
+        set_tests_properties(security_enforcement security_integrity PROPERTIES TIMEOUT 60)
     endif()
 
     set(registry_tests allocation composition lifecycle concurrency stop system)

@@ -36,8 +36,10 @@ reasoning, without assigning individual votes to the rounds.
 | [DOC001](DOC001.md) | [Documentation standard](DOC001.md) | [012.1](../evidence/local.md) |
 | [DD006](DD006.md) | [Local security](../security/architecture.md#official-daemon) | [013.0](../evidence/security.md) |
 | [013.1](013.1.md) | [Portable policy](../security/authorization.md#portable-policy-contract) | [013.1](../evidence/policy.md) |
+| [013.2](013.2.md) | [Coordinated admission](../security/authorization.md#coordinated-admission) | [013.2](../evidence/enforcement.md) |
 
-DD006 preserves translated question contexts and every offered architecture option.
+DD006 A–G contexts and unselected alternatives were reconstructed from continuity records.
+H and Tasks 013.1 and 013.2 use semantic translations of available questionnaires.
 The owner-approved registers support the decisions and choice A. Individual vote dates and
 verbatim questions are unknown. The first four summaries are dated 12 December 2026. Their original alternatives and individual rationales are unavailable unless explicitly
 identified. DD005 retains group context where available. Options considered were not selected

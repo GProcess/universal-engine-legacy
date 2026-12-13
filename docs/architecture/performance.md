@@ -78,3 +78,7 @@ cannot qualify latency. Require measurements and owner review before binding thr
 [Task 013.1 observations](../evidence/policy.md#measurements) separate construction,
 context cycling, decision costs and warm DD005 dispatch. The [text budget](../security/authorization.md#resource-accounting)
 counts logical bytes independently of object layout and temporary allocations.
+
+[Local coordination measurements](../evidence/enforcement.md#measurements) include
+warm dispatch, individual critical sections, signal and wake costs and bounded contention.
+The secured path adds no background worker or decision cache.

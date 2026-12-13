@@ -7,6 +7,7 @@
 #include <new>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <type_traits>
 #include <typeindex>
 #include <utility>
@@ -15,7 +16,9 @@ namespace universal {
 
 namespace detail {
 struct CompositionReview;
-}
+struct Admissions;
+struct Association;
+} // namespace detail
 
 /// Exact contract version. All three components participate in matching.
 struct ContractVersion {
@@ -146,7 +149,12 @@ class Binding {
         const typename C::Input& input;
         std::optional<Result<typename C::Output>> result;
     };
-    using Dispatch = Result<void>(Provider&, void*, std::stop_token, bool);
+    enum class Outcome { none, committed, returned_error, success, exception };
+    struct Execution {
+        Outcome provider{};
+        bool projected{};
+    };
+    using Dispatch = Result<void>(Provider&, void*, std::stop_token, bool, Execution&);
     Binding(ContractReference ref, std::type_index contract, std::type_index provider,
             Dispatch* dispatch)
         : ref_(std::move(ref)), contract_(contract), provider_(provider), dispatch_(dispatch) {
@@ -227,7 +235,7 @@ template <RegistryContract C, class P, auto Method> Binding Binding::bind() {
             typeid(Contract::Tag<C>),
             typeid(Provider::Slot<P>),
             [](Provider& provider, void* opaque, [[maybe_unused]] std::stop_token token,
-               bool disclose) -> Result<void> {
+               bool disclose, Execution& execution) -> Result<void> {
                 auto& slot = static_cast<Provider::Slot<P>&>(*provider.storage_);
                 auto& frame = *static_cast<Frame<C>*>(opaque);
                 auto result = [&]() {
@@ -240,9 +248,11 @@ template <RegistryContract C, class P, auto Method> Binding Binding::bind() {
                         return std::invoke(Method, *slot.value_, frame.input);
                 }();
                 static_assert(std::is_same_v<decltype(result), Result<typename C::Output>>);
+                execution.provider = result ? Outcome::success : Outcome::returned_error;
                 if (!result)
                     return std::unexpected{std::move(result).error()};
                 frame.result.emplace(std::in_place, C::project(std::move(*result), disclose));
+                execution.projected = true;
                 return {};
             }};
 }
@@ -294,6 +304,8 @@ struct RegistryDiagnostics {
 /// before destruction. Consumer operations are synchronous and require a running Runtime.
 /// Concurrent consumers are allowed. Keep caller, input and views stable during each call.
 /// Invalid lifecycle returns invalid_state. Copy allocation failure gives resource_exhausted.
+/// In a reviewed secured composition, retain the live lease through return. Invalidation
+/// before publication suppresses the result, even after an effect. Never infer rollback.
 class Registry final : public RuntimeComponent {
   public:
     ~Registry() override;
@@ -318,9 +330,13 @@ class Registry final : public RuntimeComponent {
     template <RegistryContract C>
     [[nodiscard]] Result<typename C::Output> invoke(const Caller& caller, Selector selector = {},
                                                     const typename C::Input& input = {}) try {
+        Visit visit{*data_, caller};
+        if (!visit.entered)
+            return std::unexpected{Error{visit.refusal}};
         typename Binding::Frame<C> frame{input, {}};
-        auto status =
-            dispatch(caller, C::id, selector, typeid(Contract::Tag<C>), C::version, &frame);
+        auto status = visit.finish([&] {
+            return dispatch(visit, C::id, selector, typeid(Contract::Tag<C>), C::version, &frame);
+        });
         if (!status)
             return std::unexpected{std::move(status).error()};
         return std::move(*frame.result);
@@ -330,12 +346,55 @@ class Registry final : public RuntimeComponent {
 
   private:
     friend Result<std::unique_ptr<Registry>> make_registry(RegistryOptions);
+    friend struct detail::CompositionReview;
+    static Result<std::unique_ptr<Registry>> secured(RegistryOptions, detail::Admissions*);
     struct Data;
+    struct Instance;
+    using Outcome = Binding::Outcome;
+
+    // Declared before the typed frame, so even suppressed payload destruction is covered.
+    struct Visit {
+        Data& data;
+        const Caller& caller;
+        detail::Association* context{};
+        Instance* reserved{};
+        ErrorCode refusal{ErrorCode::invalid_state};
+        bool entered{}, exclusive{}, joined_activation{}, published{};
+        Outcome activation{};
+        Binding::Execution execution{};
+
+        Visit(Data&, const Caller&) noexcept;
+        Visit(const Visit&) = delete;
+        ~Visit();
+        Result<void> reserve(Instance&);
+        Result<void> acquire();
+        Result<void> acquire_secured();
+        Result<void> commit(Instance&, bool factory);
+        Result<void> publish() noexcept;
+
+        template <class F> auto finish(F prepare) {
+            using ResultType = decltype(prepare());
+            auto result = [&]() -> ResultType {
+                try {
+                    return prepare();
+                } catch (const std::bad_alloc&) {
+                    return std::unexpected{Error{ErrorCode::resource_exhausted}};
+                } catch (const std::system_error&) {
+                    return std::unexpected{Error{ErrorCode::internal_error}};
+                }
+            }();
+            if (context) {
+                if (auto gate = publish(); !gate)
+                    return ResultType{std::unexpected{std::move(gate).error()}};
+            }
+            return result;
+        }
+    };
     explicit Registry(RegistryOptions options);
     Result<void> start(std::stop_token token) override;
     Result<void> stop(const ShutdownContext& context) override;
-    Result<void> dispatch(const Caller&, std::string_view, Selector, std::type_index,
-                          ContractVersion, void*);
+    Result<void> dispatch(Visit&, std::string_view, Selector, std::type_index, ContractVersion,
+                          void*);
     std::unique_ptr<Data> data_;
 };
 

@@ -137,7 +137,7 @@ Hostile in-process code already has host privileges.
    before starting. The installed Authority holds shared state without a back reference.
    Restrict direct access to state and diagnostics to trusted code.
 3. Call `Boundary::admit` for fresh eligible evidence. Keep the unique Context stationary
-   while other threads use it. Call `Context::acquire` for each operation and hold its
+   while other threads use it. Call `Context::acquire` and hold its
    Lease from before borrowing `caller()` until after list, describe or invoke returns,
    including queueing, activation and provider work. Never retain or serialize the address.
    See [controlled host](../../tests/security/check.hpp) and [concurrent use](../../tests/security/identity.cpp).
@@ -149,12 +149,12 @@ Hostile in-process code already has host privileges.
 
 One state mutex serializes slot creation, validity, ownership, lease counts and the initial
 association check. Slot emplacement and handle transfer need no heap allocation. No external
-callback, I/O, dispatch lock or drain occurs under this mutex. Evaluation linearizes at
+callback, I/O, Registry lock acquisition or drain occurs under this mutex. Evaluation linearizes at
 the validity check and finishes against immutable policy outside the lock. Invalidation
 can return while a previously ordered evaluation or effect is running. It closes future
 acquisitions and evaluations. Lock failure during acquisition or admission gives
 `internal_error`. An integrity failure locking for noexcept invalidation or release is fatal.
-Targeted wait notification, joint commitment and publication remain [013.2 work](verification.md).
+See [coordinated admission](#coordinated-admission) for effect and publication ordering.
 
 ### Composition and removal keys
 
@@ -208,6 +208,9 @@ Fixed simultaneous ceilings per instance have no tunable or unlimited setting.
 | Resource | Maximum |
 | --- | ---: |
 | Retained slots, including invalidated entries | 64 |
+| Secured calls across all phases, per context | 256 total, 16 per context |
+| Invocations including waiters | 256 total, 64 per instance, lower DD005 limits apply |
+| Stack events with two intrusive links | 256 total, one per waiting call |
 | Direct invocation grants, other access entries, selected reductions | 256 each |
 | Reviewed contracts, bindings | 256 each |
 | Effects, permissions, direct member references per contract | 16 each |
@@ -237,8 +240,8 @@ Evaluation uses bounded scans with no worker, polling, I/O, history or cache.
 
 [Dispatch](../../src/registry.cpp) calls a host Authority with an AccessRequest.
 Only allow permits. Deny and uncertain refuse. Existing checks after waits and activation
-remain separate from [Runtime commitment](../../src/runtime.cpp). The official composition
-must add joint ordering without weakening existing failure precedence.
+use separate [Runtime checks](../../src/runtime.cpp) for legacy hosts. Reviewed
+compositions add the ordering below for controlled reads.
 
 | Stage | Required observable ordering |
 | --- | --- |
@@ -250,9 +253,99 @@ must add joint ordering without weakening existing failure precedence.
 | Execute | Release admission locks first. Commitment permits work without guaranteeing success. Later invalidation allows only contractual cooperative cancellation. Drain non-interruptible work. |
 | Publish | Filter outcome and separately order disclosure against invalidation. Suppress if ineligible. Already admitted bytes cannot be recalled. Never retry mutations implicitly. |
 
-Document lock order before implementation. Keep the commitment short. No evaluator reentry,
+Keep the commitment short. No evaluator reentry,
 provider, user callback, arbitrary sink or blocking external I/O under admission locks.
 Use bounded policy evaluation without decision caching. Contain exceptions and allocation
 failure, distinguish filtered internal faults from ordinary refusal, close dependent
 admissions and apply [integrity rules](../architecture/runtime.md). See the
 [approval gates](verification.md) for unresolved mechanisms.
+
+## Coordinated admission
+
+The [reviewed composition](../../src/security_policy.cpp) installs a private adapter
+that owns the [admission state](../../src/admission.hpp). Construction checks adapter
+type, evaluator and domain identity before returning the validated Registry. Only public
+DD005 assembly selects the legacy path. The [typed interface](../../include/universal/registry.hpp)
+owns each visit through return. [Dispatch](../../src/registry.cpp) separates activation
+from invocation, registers one-shot waits and gates every consumer result. Trusted
+diagnostics stay host-only. See [controlled races and cost](../evidence/enforcement.md).
+
+### Lock and lifetime proof
+
+Use Registry (R), context state (S), Runtime (T) in that order, releasing in reverse.
+Runtime owns lifecycle, driver, token dispatch, diagnostics and the original absolute
+deadline under T. Startup, rollback and reverse cleanup invoke hooks outside T. Stop
+closes admission under T before dispatching callbacks outside T. Cleanup waits for dispatch
+and Registry stop clears started under R and waits with R released for all visits. Neither
+driver handoff nor quiescent destruction adds a reverse edge. Registry diagnostics take
+R alone. Factory, provider, projection and close run unlocked. Legacy reservations and
+instance generation waits retain R then T and the unlocked stop callback.
+
+For reviewed reads the immutable policy checks the exact row, selector, action and all
+members outside commitment locks. A live lease pins the same entry through final return.
+The noncopyable visit adds independent request counts before resolution and holds any
+reservation and exclusive use until transfer or disposal. With R and S held, ownership and
+validity cannot change. A successful check under T orders the effect against stop while
+S still excludes invalidation. Only nonthrowing stage bookkeeping follows before unlock.
+Neither later closure can revoke that effect. Internal eager startup uses the exact reviewed
+null-caller grant and R then T without a client. Cleanup needs no new grant. Future
+mandatory evidence would need live validation here after unlocked I/O. There is no proof,
+client mutation, logging control or shutdown permission in this slice.
+
+| Transition | Protection and ownership |
+| --- | --- |
+| Admit, reserve and acquire | Check lifecycle under T last. R protects visits, reservations and exclusivity. S protects association and request count. |
+| Register | Under R then S, recheck validity, busy and T before linking one stack event into both lists. |
+| Invalidate or destroy owner | S alone permanently clears validity and signals that entry's list before unlocking. No drain or R. |
+| Release provider | R alone suffices to signal that instance's list while clearing busy. |
+| Dispatch stop | Scoped callback only signals its event. Construct and destroy outside locks, including inline late delivery and synchronization on destruction. |
+| Remove and rearm | After callback destruction, unlink under R then S before the event dies. Retry with a fresh event and recheck all predicates. |
+| Release and reclaim | The visit destructor returns counters once under R then S. The lease outlives the visit. Last lease and owner release reclaim under S. Join users before destroying Runtime. |
+
+Registration serializes with both lists' signalers. Earlier release leaves the slot free
+or a new owner responsible for release. Earlier invalidation refuses registration. Earlier
+stop closes T, and stop between registration and callback construction reaches the callback
+even if registration runs it inline. Check T again before sleeping and on retry. Sequentially consistent store followed by notify
+and wait(false) cannot miss an earlier true value. No reset occurs while a notifier can
+refer to the event. Wake grants nothing. Scheduling and provider completion have no time
+bound. No fairness, forced interruption or polling is assumed. The proof relies on the
+existing bounded, nonblocking Runtime stop callback contract. The wait record spans the
+whole callback lifetime, including concurrent signal completion. Standard library
+implementation details can cause other threads to wake internally.
+
+Admission scans at most 64 association pointers, comparing addresses without dereferencing
+foreign callers. The reviewed adapter owns the same state and derives owner eligibility
+from immutable evidence at slot creation. Multiple calls on a stationary lease each use
+one visit, without another shared reference. Invalidated work keeps its quotas. One event
+holds two next pointers. Linking both is one nonthrowing section with no partial exit. Registration takes constant work, unlink and notification traverse
+at most 16 context or 64 instance records. At the last successful insertion at least one
+request owns the busy provider, leaving at most 255 linked records, including earlier
+signals awaiting removal. No overflow or counter rearming is needed. List copies at most
+256 visible descriptions, each checked against at most 16 members. Policy scans at most
+256 contracts and 512 rights per search. Vector capacities, thread stacks, provider
+payloads and future transport buffers have separate costs.
+
+### Publication and errors
+
+Entry first requires a started, running Registry (invalid_state), then an associated,
+valid owner lease (permission_denied), then free request capacity (resource_exhausted).
+After admission, malformed keys or wrong type/version give invalid_argument. Scope
+visibility precedes lookup, exact visibility precedes invocation quota, and reservation
+precedes invocation authority. Only allow grants access. Allocation exhaustion gives
+resource_exhausted. Recoverable synchronization setup failure gives internal_error.
+Loss of ownership integrity during release or post-effect bookkeeping terminates.
+
+| Prepared result | Running and valid | Stop accepted and valid | Invalidated before final gate |
+| --- | --- | --- | --- |
+| Invocation success, partial report, provider or projection error | Filtered outcome | Same outcome while draining | permission_denied |
+| This request's failed factory | Permitted portable cause or unavailable | Same filtered outcome | permission_denied |
+| List, description, absence, ambiguity, unavailable, shared failure, denial or other precommit result | Only entitled information | cancelled | permission_denied |
+| Successful factory without invocation | No payload of its own | cancelled | permission_denied |
+
+Final admission checks validity first under S, then T for precommit results. Earlier
+publication wins even if invalidation precedes the final nonthrowing move. A filtered
+refusal needs no sensitive admission. The immutable decision covers only the prepared
+result in this visit. A provider success followed by projection failure remains a
+success internally with failed projection. Unexpected exceptions still quarantine.
+Undisclosable causes become unavailable and native details stay internal. No refusal
+implies rollback or permits automatic retry. IPC must independently admit transmission.
