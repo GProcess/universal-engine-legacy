@@ -23,7 +23,7 @@ inline auto fail(ErrorCode code) {
 }
 
 enum class Fact { unknown, established, not_applicable };
-enum class Source { unknown, simulated };
+enum class Source { unknown, simulated, process };
 enum class Restrictions { unknown, preserved, incompatible };
 struct Facts {
     Source source{};
@@ -31,7 +31,7 @@ struct Facts {
     Restrictions outcome{};
 };
 
-/// Only the test translation units define Simulation. There is no native issuer yet.
+/// Process evidence is for private bootstrap only. Simulation exists only in tests.
 class Evidence {
   public:
     bool eligible() const;
@@ -41,10 +41,16 @@ class Evidence {
 
   private:
     friend struct Simulation;
+    friend struct Process;
+    friend struct Boundary;
     Evidence(Principal value, Facts facts) : principal_(value), facts_(facts) {
     }
     Principal principal_;
     Facts facts_;
+};
+
+struct Process {
+    static std::optional<Evidence> inspect();
 };
 
 struct Entry : detail::Association {
@@ -80,9 +86,11 @@ struct Policy {
 };
 
 struct State : detail::Admissions {
-    explicit State(Policy&& value) : policy(std::move(value)) {
+    explicit State(Policy&& value, detail::RuntimeGrants rights = {})
+        : policy(std::move(value)), controls(rights) {
     }
     const Policy policy;
+    const detail::RuntimeGrants controls;
     std::array<std::optional<Entry>, contexts> slots;
     void reclaim(std::size_t index) noexcept {
         auto& slot = slots[index];
@@ -117,6 +125,8 @@ struct Plan {
     std::vector<Acquisition> providers;
     std::vector<Removal> baseline;
     RegistryLimits limits{};
+    detail::RuntimeGrants controls{};
+    detail::QuarantineObserver* observer{};
 };
 
 struct Composition {

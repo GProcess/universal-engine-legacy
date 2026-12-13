@@ -17,11 +17,37 @@ std::expected<void, Error> Coordinator::prepare(Binding binding) noexcept {
 }
 
 std::expected<void, Error> Coordinator::commit(const Binding& binding) noexcept {
+    return consume(binding, false);
+}
+
+bool Coordinator::enabled(Runtime& runtime, Level level) noexcept {
+    std::lock_guard lock(runtime.mutex_);
+    return level < Level::off && static_cast<unsigned>(level) >= runtime.logging_level_;
+}
+
+ControlResult Coordinator::control(Id request, Id context, Id policy,
+                                   std::optional<Level> level) noexcept {
+    const auto op = level ? Operation::logging : Operation::shutdown;
+    const auto* entry = visit_.context;
+    if (!entry || (level ? !entry->controls.set_logging : !entry->controls.shutdown) ||
+        (level && *level > Level::off)) {
+        return {false, journal_.record(context, Denied{request, context, op, Reason::denied})};
+    }
+    const Binding binding{request, context, policy, op, {},
+                          level ? static_cast<unsigned>(*level) : 0u, level ? 1u : 2u};
+    if (auto result = prepare(binding); !result)
+        return {false, result};
+    if (auto result = consume(binding, true); !result)
+        return {false, abort(reason_for(result.error()))};
+    return {true, finish(Outcome::succeeded)};
+}
+
+std::expected<void, Error> Coordinator::consume(const Binding& binding, bool mutate) noexcept {
     if (!proof_ || !proof_->owner_)
         return std::unexpected(Error::unavailable);
-    std::lock_guard registry(visit_.registry_mutex());
-    std::lock_guard security(visit_.security_mutex());
-    std::lock_guard admission(journal_.admission_);
+    std::unique_lock registry(visit_.registry_mutex());
+    std::unique_lock security(visit_.security_mutex());
+    std::unique_lock admission(journal_.admission_);
     auto& slot = journal_.slots_[proof_->slot_];
     if (!visit_.context->valid || !visit_.context->leases || !visit_.context->owner ||
         slot.association != visit_.context || slot.registry != &registry_ ||
@@ -29,8 +55,14 @@ std::expected<void, Error> Coordinator::commit(const Binding& binding) noexcept 
         slot.pending || journal_.state_.health != Health::healthy ||
         proof_->generation_ != journal_.generation_)
         return std::unexpected(Error::unavailable);
-    // Runtime admission orders the inert effect against stop. A post-check also
-    // rejects expiry while waiting for Runtime, before any effect is possible.
+    // The visit pins the attached Runtime. Check both clocks after the last lock.
+    auto& runtime = *registry_.owner_;
+    std::unique_lock lifecycle(runtime.mutex_);
+    const auto rights = visit_.context->controls;
+    if (runtime.state_ != RuntimeState::running ||
+        (mutate && !(binding.operation == Operation::logging ? rights.set_logging
+                                                             : rights.shutdown)))
+        return std::unexpected(Error::unavailable);
     const auto utc = journal_.time_.utc();
     if (!utc || *utc < journal_.latest_utc_ || *utc > max_utc_us) {
         journal_.lose();
@@ -40,14 +72,22 @@ std::expected<void, Error> Coordinator::commit(const Binding& binding) noexcept 
         slot.pending = Reason::expired;
         return std::unexpected(Error::expired);
     }
-    if (!registry_.commit_action())
-        return std::unexpected(Error::unavailable);
     const auto now = journal_.time_.now();
     if (now < slot.start || now - slot.start >= lifetime) {
         slot.pending = Reason::expired;
         return std::unexpected(Error::expired);
     }
     slot.consumed = true;
+    if (mutate && binding.operation == Operation::logging) {
+        runtime.logging_level_ = static_cast<unsigned>(binding.parameters);
+    } else if (mutate) {
+        runtime.accept_stop();
+        lifecycle.unlock();
+        admission.unlock();
+        security.unlock();
+        registry.unlock();
+        runtime.dispatch_stop(lifecycle);
+    }
     return {};
 }
 std::expected<void, Error> Coordinator::abort(Reason reason) noexcept {

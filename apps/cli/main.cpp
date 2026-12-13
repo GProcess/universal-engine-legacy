@@ -1,6 +1,9 @@
 #include <universal/version.hpp>
 
 #include "system_info.hpp"
+#ifdef UNIVERSAL_FOREGROUND
+#include "foreground.hpp"
+#endif
 
 #ifdef UNIVERSAL_HAS_SYSTEM_NATIVE
 #include <universal/native_system_provider.hpp>
@@ -27,12 +30,21 @@ universal::Result<universal::SystemInfo> read_local_info() {
 
 int main(int argc, char* argv[]) {
     if (argc == 1 || (argc == 2 && std::string_view{argv[1]} == "--help")) {
-        std::cout << "Usage: universal [--help | --version | local system info]\n";
+        std::cout << "Usage: universal [--help | --version | local system info | daemon run --experimental ...]\n";
         return 0;
     }
     if (argc == 2 && std::string_view{argv[1]} == "--version") {
         std::cout << "Universal Engine " << universal::version() << '\n';
         return 0;
+    }
+    if (argc >= 3 && std::string_view(argv[1]) == "daemon" &&
+        std::string_view(argv[2]) == "run") {
+#ifdef UNIVERSAL_FOREGROUND
+        return universal::cli::daemon(argc, argv);
+#else
+        std::cerr << "Foreground host unavailable in this build.\n";
+        return 1;
+#endif
     }
     if (argc == 4 && std::string_view{argv[1]} == "local" &&
         std::string_view{argv[2]} == "system" && std::string_view{argv[3]} == "info") {

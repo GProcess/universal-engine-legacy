@@ -180,6 +180,9 @@ Result<void> build(Policy& policy, const Plan& plan, const std::vector<Provider>
             !matches(d, Review::descriptor(*expected)))
             return fail(invalid_argument);
     }
+    if (!charge(direct, unsigned(plan.controls.set_logging) + unsigned(plan.controls.shutdown),
+                grants))
+        return fail(resource_exhausted);
     for (const auto& key : plan.baseline) {
         if (!shape(key, providers))
             return fail(invalid_argument);
@@ -271,7 +274,8 @@ Result<Composition> Boundary::compose(const Evidence& owner, Plan&& plan,
         build(policy, plan, options.providers, selection.value_or(std::span<const Removal>{}));
     if (!built)
         return std::unexpected{std::move(built).error()};
-    auto state = std::make_shared<State>(std::move(policy));
+    auto state = std::make_shared<State>(std::move(policy), plan.controls);
+    state->observer = plan.observer;
     options.contracts = plan.actual;
     for (auto& provider : options.providers)
         Review::detach(provider);

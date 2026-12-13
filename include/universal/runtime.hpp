@@ -55,6 +55,10 @@ struct RuntimeDiagnostics {
     std::vector<ComponentFailure> optional_failures; ///< Startup failures in supplied order.
 };
 
+namespace audit {
+class Coordinator;
+}
+
 class Runtime;
 
 /// Trusted in-process code. Every escaping exception guarantees the same safety as a returned
@@ -86,6 +90,7 @@ class RuntimeComponent {
     [[nodiscard]] ShutdownContext begin_rollback();
 
   private:
+    friend class audit::Coordinator;
     friend class Runtime;
     Runtime* owner_{};
 };
@@ -129,15 +134,20 @@ class Runtime final {
     [[nodiscard]] Result<RuntimeDiagnostics> diagnostics() const;
 
   private:
+    friend class audit::Coordinator;
     friend class RuntimeComponent;
     friend Result<std::unique_ptr<Runtime>> make_runtime(RuntimeOptions,
                                                          std::vector<RuntimeComponentEntry>);
     Runtime(std::chrono::steady_clock::duration budget,
             std::vector<RuntimeComponentEntry>& entries);
 
-    // All helpers enter and leave with the state mutex held.
+    // Helpers hold the state mutex on entry and return except as noted.
     RuntimeSnapshot snapshot_locked() const;
     void begin_shutdown();
+    void accept_stop();
+    // Enter with every admission lock released. Return holding the state mutex.
+    void dispatch_stop(std::unique_lock<std::mutex>& lock);
+    unsigned logging_level_{2}; // Run-local threshold, info by default.
     void record_failure(Error error, std::optional<std::size_t> index);
     void check_deadline();
     Result<void> cleanup(std::unique_lock<std::mutex>& lock);

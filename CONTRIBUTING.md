@@ -25,7 +25,10 @@ owner approval.
   according to risk and set thresholds when justified. Validate development builds in the owner's
   actual environment using safe, documented scenarios. The current CI matrix covers Debug and
   Release on Windows and Ubuntu. Expand cross-platform validation as support grows.
-- Use proportionate independent review. Require passing CI and explicit owner authorization
+- Prefer one delivery per task where practical. One scoped authorization may cover commit,
+  push and PR creation together. Obtain explicit owner approval for consequential design changes.
+- Run focused local checks and comprehensive hosted CI. Use independent Chat review of the
+  diff and evidence. Require passing CI and explicit owner authorization
   before merging. Adopt GitHub Issues and Projects progressively alongside ADRs and the roadmap.
 - Use prereleases and development artifacts when useful. Publish official releases only after
   validation and owner approval. Begin with portable binaries and instructions and introduce

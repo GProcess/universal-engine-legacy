@@ -96,9 +96,29 @@ saved UIDs, effective, permitted and ambient capabilities and relevant namespace
 No account name, single field or nonzero UID suffices. No automatic privilege drop,
 elevation or intentional identity change beyond scoped inspection and restoration.
 Qualify process profile, [storage](../security/audit.md) and IPC peers independently
-per platform. Exact profiles await [approval](../security/verification.md).
+per platform. Official profiles await [approval](../security/verification.md).
 
 The [local portable checks](../evidence/policy.md) exercise structural SID and scoped UID
 values in the same Windows process. [PR #11](../evidence/README.md#push-40) also passed Ubuntu x64.
 Track [local coordination checks](../evidence/enforcement.md) separately. Native evidence
 for both systems remains open. Security can be built with SystemNative disabled.
+
+## Experimental process profiles
+
+The owner approved these restricted profiles for [foreground testing](../guides/start.md#experimental-foreground)
+only. [Process inspection](../../apps/cli/profile.cpp) issues a bootstrap principal scoped
+to one composition. Process evidence cannot mint a client context. Unknown required facts
+fail closed. No identity refresh, peer or endpoint assurance is claimed.
+
+- Linux requires matching nonzero real, effective, saved and filesystem IDs within each
+  UID and GID set, zero effective, permitted, inheritable and ambient capabilities, no
+  seccomp or NoNewPrivs, initial user namespace inode 4026531837 and a single NSpid matching
+  getpid. The owner approved current mount and PID scope with verified private ext4 after
+  ordinary Fedora WSL access to PID 1 namespace handles failed. This assumes genuine procfs
+  and establishes no equivalence to PID 1. Supplementary groups and undetectable confinement
+  remain outside the check.
+- Windows requires a valid process SID, primary medium token, no thread impersonation,
+  elevation, enabled Administrators group, UIAccess, AppContainer or restricting SIDs.
+  Only change notification, shutdown, undock, working set increase and time zone privileges
+  are eligible. Prior filtering requires limited elevation type with deny-only Administrators.
+  No privilege is enabled. The profile does not establish NTFS durability.

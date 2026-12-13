@@ -44,8 +44,10 @@ explicit host authorization for each requested read and every aggregate member. 
 with process privileges and can reveal host details. Daemon IPC and its CLI client remain planned. The two
 Runtime identifiers are [approved](design/DD006.md#dd006-g7). Production identity, policy,
 daemon audit and controls remain unavailable. Optional [Audit](security/audit.md#implementation-boundary)
-implements twenty typed events and Linux ext4 storage. Local tests cover Fedora WSL2 and
-inert coordinated effects. Windows storage remains unavailable. No callable capability is added.
+implements twenty typed events and Linux ext4 storage. [Push #53](evidence/README.md#push-53)
+covers PR #14. The [experimental foreground host](guides/start.md#experimental-foreground)
+has [local evidence](evidence/README.md#foreground-checks) only. Windows storage remains
+unavailable. Neither experimental host accepts clients.
 
 | Identifier | Operation | Responsible component | Status |
 | --- | --- | --- | --- |
@@ -55,8 +57,8 @@ inert coordinated effects. Windows storage remains unavailable. No callable capa
 | `system.uptime.read` | Read system uptime | System Provider | Native PR #6, registry PR #8 |
 | `system.hostname.read` | Read the hostname | System Provider | Native PR #6, registry PR #8 |
 | `system.info.read` | Read aggregated system information | System Provider | Native PR #6, registry PR #8, standalone CLI M0 |
-| `runtime.logging.level.set` | Temporarily change the logging level | Runtime | Planned |
-| `runtime.shutdown` | Request graceful daemon shutdown | Runtime | Planned |
+| `runtime.logging.level.set` | Temporarily change the logging level | Runtime | Internal effect tested with simulated grants only |
+| `runtime.shutdown` | Request graceful daemon shutdown | Runtime | Internal effect tested with simulated grants only |
 
 See the [capability and resource model](architecture/core-contracts.md#capabilities-and-resources)
 for the relationship between this catalog and runtime discovery.

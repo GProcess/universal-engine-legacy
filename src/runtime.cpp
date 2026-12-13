@@ -155,23 +155,32 @@ StopRequestOutcome Runtime::request_stop() {
         return StopRequestOutcome::already_requested;
     }
 
-    stop_requested_ = true;
     if (state_ == RuntimeState::created) {
+        stop_requested_ = true;
         state_ = RuntimeState::stopped;
         return StopRequestOutcome::accepted;
     }
 
+    accept_stop();
+    lock.unlock();
+    dispatch_stop(lock);
+    return StopRequestOutcome::accepted;
+}
+
+void Runtime::accept_stop() {
+    stop_requested_ = true;
     begin_shutdown();
+    dispatching_ = true;
+}
+
+void Runtime::dispatch_stop(std::unique_lock<std::mutex>& lock) {
     // Publish closure before callbacks can reenter observers. Cleanup waits for dispatch
     // to return so callback captures remain alive while the state mutex is released.
-    dispatching_ = true;
     changed_.notify_all();
-    lock.unlock();
     source_.request_stop();
     lock.lock();
     dispatching_ = false;
     changed_.notify_all();
-    return StopRequestOutcome::accepted;
 }
 
 Result<RuntimeSnapshot> Runtime::wait_for_stop_request() {

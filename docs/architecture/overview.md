@@ -14,9 +14,10 @@ The [private admission state](../../src/admission.hpp) has no Security dependenc
 Only the controlled System compositions combine Security and SystemRegistry.
 Optional [Audit](../security/audit.md#implementation-boundary) has a private yyjson dependency
 and no link to Core, Registry, Security or Runtime. With Security enabled, a separate internal
-[coordinator](../../src/audit/coordinator.cpp) joins the secured visit and journal for inert
-commitment checks. No optional library enters Core.
-The daemon, identity service, production grants and runtime controls are planned.
+[coordinator](../../src/audit/coordinator.cpp) joins a secured visit, journal proof and the
+actual Runtime transition. The [foreground CLI](../guides/start.md#experimental-foreground)
+combines those optional components with SystemRegistry and SystemNative. No optional library
+enters Core. Client authentication and production grants remain planned.
 The [capability catalog](../capabilities.md) records implementation status,
 identifiers, and verified platform coverage.
 

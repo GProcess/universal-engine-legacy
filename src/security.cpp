@@ -20,20 +20,22 @@ Result<Principal> Principal::linux_uid(Domain domain, std::uint64_t uid) {
 }
 
 bool Evidence::eligible() const {
-    // The simulated in-process profile has no peer transport.
-    return facts_.source == Source::simulated && facts_.identity == Fact::established &&
+    return (facts_.source == Source::simulated || facts_.source == Source::process) &&
+           facts_.identity == Fact::established &&
            facts_.domain == Fact::established && facts_.restrictions == Fact::established &&
            facts_.outcome == Restrictions::preserved && facts_.transport == Fact::not_applicable;
 }
 
 Result<Context> Boundary::admit(const std::shared_ptr<State>& state, const Evidence& proof) try {
-    if (!state || !proof.eligible())
+    if (!state || !proof.eligible() || proof.facts_.source == Source::process)
         return fail(ErrorCode::permission_denied);
     std::lock_guard lock{state->mutex};
     for (std::size_t i = 0; i < contexts; ++i) {
         if (!state->slots[i]) {
             // Fixed storage and nonthrowing handle transfer. No allocation after reservation.
-            state->slots[i].emplace(proof, state->policy.owner);
+            auto& entry = state->slots[i].emplace(proof, state->policy.owner);
+            if (entry.owner)
+                entry.controls = state->controls;
             state->associations[i] = &*state->slots[i];
             return Context{state, i};
         }

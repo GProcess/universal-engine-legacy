@@ -120,10 +120,10 @@ one local domain and a distinct comparison domain. Persistence and acquisition a
 identity, domain and restriction facts. Only the [test fixture](../../tests/security/check.hpp)
 defines the issuer for simulated evidence. The reviewed simulation requires established
 identity, domain and restrictions, with restrictions preserved. Only peer transport is
-inapplicable because the host is in-process. Unknowns, other provenance and incompatible
-restrictions refuse owner and caller admission with `permission_denied`. An admitted
-different principal receives no rights. Native profiles, owner bootstrap and refresh
-remain open. C++ access control guards against mistakes within a trusted process.
+inapplicable because the host is in-process. Unknowns and incompatible restrictions
+refuse owner and caller admission with `permission_denied`. An admitted different
+principal receives no rights. [Experimental process evidence](../architecture/platforms.md#experimental-process-profiles)
+can bootstrap the owner only. Native peer issuance and refresh remain open. C++ access control guards against mistakes within a trusted process.
 Hostile in-process code already has host privileges.
 
 ### Host procedure and lifetime
@@ -273,10 +273,12 @@ diagnostics stay host-only. See [controlled races and cost](../evidence/enforcem
 ### Lock and lifetime proof
 
 Use Registry (R), context state (S), Runtime (T) in that order, releasing in reverse.
-The [inert audit admission](../../src/audit/coordinator.cpp) adds the Audit admission lock
+The [control and proof coordinator](../../src/audit/coordinator.cpp) adds the Audit admission lock
 between S and T. A live visit pins the association while storage runs unlocked. The
 [ordering tests](../../tests/audit/admission.cpp) exercise both stop and invalidation orders.
-The proof never grants policy rights. The normal read path stays independent of Audit.
+Each owner association receives only the Runtime permissions explicitly selected by the
+trusted composition. Both default to denied and count against the direct grant cap.
+Process bootstrap evidence cannot be admitted as a caller. The proof never grants policy rights. The normal read path stays independent of Audit.
 Runtime owns lifecycle, driver, token dispatch, diagnostics and the original absolute
 deadline under T. Startup, rollback and reverse cleanup invoke hooks outside T. Stop
 closes admission under T before dispatching callbacks outside T. Cleanup waits for dispatch
