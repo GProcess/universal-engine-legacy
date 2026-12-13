@@ -387,4 +387,187 @@ WSL startup, installation footprint and daemon performance are outside these mea
 55 documents, 2,710 links, 553 nodes and zero errors. Reviewed new files, diff whitespace,
 trace links and source text for both changed diagrams. The two warnings concern visual review
 of 16 diagrams and unavailable historical vote dates and raw series. Rendering, assistive
-technology, independent review and M0 hosted and integrated CI remain pending.
+technology and independent review remain pending. See [integrated CI](#push-46).
+
+## Push 46
+
+Owner-supplied [PR #13](https://github.com/GProcess/universal-engine/pull/13)
+[CI #46](https://github.com/GProcess/universal-engine/actions/runs/49149039219)
+matches the checked base `fa95bce1346a936f1a446b445d322246e94eeec7`. The [ledger](ci.json)
+keeps this cohort separate. No hosted logs were refetched.
+
+| M0 job | Job ID | Passes | Seconds |
+| --- | --- | --- | --- |
+| Windows Debug | 151191412895 | 28/28 | 3.59 |
+| Windows Release | 151191413156 | 28/28 | 2.72 |
+| Ubuntu Debug | 151191412751 | 28/28 | 0.59 |
+| Ubuntu Release | 151191412948 | 28/28 | 0.37 |
+| Documentation | 151191412902 | 35 Python | 0.183 unittest |
+
+The documentation job counted 55 documents, 2710 links, 553 nodes, zero errors and two
+warnings. These 112 CTest executions cover M0 only.
+
+## Audit infrastructure
+
+Working tree based on [push #46](#push-46), version 0.0.1. The affected readers are
+maintainers of the [journal](../security/audit.md#implementation-boundary) and
+reviewers of [013.3](../design/013.3.md). No user workflow, public ABI, capability,
+release claim or Runtime commitment path changes. DD006 D12, E1–E16 and H5–H18 remain
+subject to [implementation gates](../security/verification.md).
+
+### Dependency review
+
+The [manifest](../../vcpkg.json) overrides the 0.13.0 baseline with
+[yyjson 0.12.0](https://github.com/ibireme/yyjson/releases/tag/0.12.0), MIT.
+Verified the official tag archive against the SHA-512 in vcpkg recipe tree
+`8636d55ac220c4a4e109cc8b461316830e4096a7` and the
+[Arch SHA-256](https://www.mail-archive.com/arch-commits%40lists.archlinux.org/msg771708.html)
+`b16246f617b2a136c78d73e5e2647c6f1de1313e46678062985bdcf1f40bb75d`.
+No source patch. Both installations selected core, reader and writer only, plus the
+vcpkg CMake host helpers. Retain the MIT notice with redistributions.
+[GHSA-whx6-m9j4-w2m2](https://github.com/advisories/GHSA-whx6-m9j4-w2m2) affects versions
+before 0.9.0. [Upstream 0.13.0](https://github.com/ibireme/yyjson/releases/tag/0.13.0)
+reports number parsing fixes. The adapter requests raw tokens and checks the full
+unsigned decimal with C++ from_chars. Source inspection found the raw path returns
+before numeric conversion. No incremental, floating-point, file or permissive APIs are
+used. This scoped review does not certify the library or approve future IPC use.
+
+Prior isolated Windows x64 MSVC /O2 exploration measured 200,000 mixed synthetic round
+trips at 0.321 µs for yyjson 0.12.0, 2.160 µs for Boost.JSON 1.88.0 and 4.696 µs for
+nlohmann/json 3.12.0. Adapters and allocation strategies differed. The earlier bounded
+yyjson harness used 139,296 bytes of explicit workspace plus a 65,536-byte Windows test
+stack. These figures describe exploration only. The integrated adapter uses raw numbers.
+
+### Earlier infrastructure tests
+
+On Windows x64 and Fedora WSL2 x64, install from the repository root with the pinned
+vcpkg checkout using `vcpkg install --x-feature=audit`. Configure each Ninja preset with
+a separate binary directory, `UNIVERSAL_AUDIT=ON`, the vcpkg CMake toolchain,
+`VCPKG_MANIFEST_INSTALL=OFF` and `VCPKG_INSTALLED_DIR` pointing to that installation.
+Build with `cmake --build` and run `ctest --test-dir` on each directory with
+`--output-on-failure`. The minimal Release run omits the toolchain and disables
+Audit, Security and SystemNative. Fedora uses a source copy and build on native ext4.
+
+[Tests](../../tests/audit/journal.cpp) cover sample framing, integer range, duplicate
+keys, malformed UTF-8, object depth and width, allocator starvation, exact placement,
+pins, stale proof reuse, consumption and loss. A semaphore blocks the simulated writer
+through expiry or admission closure. No real identity or effect occurs. Native Linux
+checks use disposable directories, competing opens, hard links, symlinks, mode changes,
+age-gated rotation, sequence gaps and preserved partial or corrupt samples.
+The Windows tests use simulated storage. Prior NTFS child termination showed a partial
+header could already match the next generation. Neither process termination nor directory
+flush success establishes namespace durability under power loss. Windows readiness,
+bare-metal Linux, integrated CI, specialist review and production schemas remain open.
+
+| Local x64 environment | Debug | Release | Minimal Release |
+| --- | --- | --- | --- |
+| Windows MSVC 19.51 | 29/29 in 5.82 s | 29/29 in 4.07 s | 20/20 in 3.94 s |
+| Fedora WSL2 GCC | 29/29 in 0.99 s | 29/29 in 0.73 s | 20/20 in 0.31 s |
+
+Also exercised automatic manifest installation on Fedora with Audit enabled and Security
+and SystemNative disabled. The audit test passed. GCC `-fstack-usage` reported individual
+Debug/Release frames of 608/112 bytes for sample encoding, 560/96 for reading and 528/96
+for each shape check. These exclude called functions and library internals. No aggregate
+stack guarantee follows. Self-review added startup codec verification, descriptor-pinned
+file inspection and explicit refusal of special files. No third-party audit was performed.
+
+DOC001 validation passed with 36 Python tests, 56 documents, 2816 links, 584 nodes and
+zero errors. Warnings cover visual review of 16 existing diagrams and unavailable historical
+vote dates and raw series. No new diagrams. Hosted integration and release checks are pending.
+
+## Audit event verification
+
+Task 013.3 working tree on [push #46](#push-46), version 0.0.1. The [owner corrections](../security/audit.md#approved-corrections)
+refine the [24 decisions](../design/013.3.md). Earlier sample measurements above remain historical.
+The changes affect private audit hosts, secured composition maintainers, dependency reviewers
+and recovery operators. Core and default CLI behavior are unchanged. The private Registry
+visit grants no policy right. No public controls, daemon readiness or release support follow.
+
+| Local x64 environment | Audit Debug | Audit Release | Minimal Release |
+| --- | --- | --- | --- |
+| Windows MSVC 19.51 | 31/31 in 3.79 s | 31/31 in 3.81 s | 20/20 in 3.46 s |
+| Fedora WSL2 GCC 16.2.1 | 31/31 in 1.22 s | 31/31 in 0.88 s | 20/20 in 0.31 s |
+
+Used the [manifest workflow](#earlier-infrastructure-tests) and separate Ninja directories.
+The minimal run includes the private Registry change. Later edits were confined to
+optional targets and documentation. No hosted run was requested.
+
+The [journal tests](../../tests/audit/journal.cpp) exercise all twenty kinds, missing,
+duplicate and unknown fields, wrong types, enum and outcome restrictions, noncanonical
+numbers, malformed Unicode, LF framing, object bounds, allocator starvation, saturation,
+clock loss, expiry and recovery. The [admission tests](../../tests/audit/admission.cpp)
+use the actual secured visit and Runtime with inert counters. Synchronized ordering
+covers both stop and invalidation orders, blocking intent I/O, substitution, replay,
+generation loss and separate commitment and terminal sync failures. Business success
+survives audit failure. The [C4 rule](../security/audit.md#c4-quarantine) is a host
+obligation. The tests verify serialization without attaching a real quarantine notifier.
+
+Native Linux tests use private ext4 directories under the Fedora build tree. They check
+exclusive writers, ownership and mode, links, special files, ID gaps, size bounds,
+expiry just before and at 30 days, pinned retirement, recovery after degradation,
+interior corruption, incomplete tails, missing removal receipts and unresolved effects.
+The unsupported cases fail closed without repair. Simulated failures exercise write
+and sync refusal. There was no hardware fault injection or bare-metal run.
+
+Windows storage remains unavailable. Prior isolated NTFS experiments verified protected
+creation, exclusive opens and process termination with complete and incomplete writes.
+The four-file experiment refused partial provisioning. Preparation, interrupted clearing,
+a partial active marker, synchronized activation and reuse preserved unaffected slots.
+An interrupted header matched the new generation before synchronization. The separate
+completion experiment refused a 14-byte update and revalidated a complete 4096-byte
+marker. An offline model checked 16,388 prefix cuts. This cannot establish persistence
+of initial directory entries or atomic generation transitions across power failure.
+See [FlushFileBuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers)
+and [WriteFile](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefile).
+No fixed-file writer was enabled.
+
+### Codec limits and tools
+
+Rechecked the [pinned archive and advisory review](#dependency-review) locally. The vcpkg
+source and the retained release copy of yyjson.c matched SHA-256
+`ac2e9bbb2e2d9149d90878d40506a1d624fa0b33c979a11b61075c54782c6d6a`.
+The two reader branches return through read_num_raw before numeric conversion.
+Tests pass UINT64_MAX through the adapter and reject overflow, fractions, enormous
+integer and exponent tokens, signs and leading zeros. These checks cover the numeric
+conversion path in use. No remote advisory refresh or library-wide security claim.
+
+The [constrained stack test](../../tests/audit/stack.cpp) runs the production adapter
+on a temporary 65,536-byte stack with the codec and input buffer outside that stack.
+Windows accounted for 139,272 + 65,536 = 204,808 bytes. Fedora accounted for
+139,280 + 65,536 = 204,816 bytes. Both include the fixed allocator pool, output
+buffer, scan input and object padding. Exercised full-size input, maximum object
+depth and adversarial nesting. This bounds the tested workspace and demonstrates
+the tested stack allowance. It is not a proof of every toolchain or library path.
+
+Focused `audit_admission` and `audit_infrastructure` passed under MSVC Release
+`/EHsc /Z7 /fsanitize=address` and Fedora Clang 22 Debug
+`-fsanitize=undefined -fsanitize-trap=all -fno-omit-frame-pointer`.
+GCC trap mode passed the infrastructure test. GCC instrumentation prevented an existing
+Registry member-pointer static assertion from compiling in the admission fixture.
+Fedora ASan and TSan runtime libraries were unavailable. The vcpkg library was not
+rebuilt with sanitizer instrumentation. No proof of race freedom or crash durability.
+
+Self-review replaced clock callbacks under commitment locks with direct readings,
+ordered receipt validation after synchronized removal, and added startup and recovery
+probes, clock range checks, independent expiry checks and extra negative fixtures.
+A regression test checks that degraded admission releases unconsumed reservations
+once calls drain, while native recovery still refuses the unresolved intents.
+Independent review, integrated CI and official platform qualification are pending.
+
+Local DOC001 checks passed 36 Python tests and validated 56 documents, 2,868
+links and 595 nodes with zero errors. Two warnings remain for visual review
+of 16 diagrams and unavailable historical vote dates and raw series.
+
+### PR 14 saturation review
+
+Local changes against `e6a5f646fc90e5a74d59b5aef2f077ee1d957ca8` cover DD006-E12,
+013.3-A11 and 013.3-B11. The source-limit regression failed before the fix. With the
+fix, Debug ran all three Audit tests on Windows MSVC (3/3 in 0.43 s) and Fedora WSL2
+GCC on ext4 (3/3 in 0.17 s). Cases include blocked admission, source exhaustion,
+storage pressure and pinned retention. Required losses remain visible without revoking
+healthy admission. Optional reads and rejected reservations leave the counter unchanged.
+
+The separate Audit workflow job targets Windows and Ubuntu in Debug and Release with
+the manifest baseline and yyjson override. Windows storage stays disabled. Local YAML
+checks confirmed the existing build and documentation jobs were unchanged. Hosted
+execution and independent review remain pending.

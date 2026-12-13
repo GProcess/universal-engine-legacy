@@ -6,7 +6,8 @@ A trusted host fixes the contracts, implementations, authority and limits before
 [startup](runtime.md#lifecycle-and-ownership). Only lifecycle, availability and diagnostic
 state change. Core and Runtime have no registry dependency. This is a synchronous C++23
 boundary with no daemon, hot plug, plugin ABI, transport, configuration parser, identity
-service, production grants, persistent audit or public runtime controls.
+service, production grants or public runtime controls. The optional [audit coordinator](../security/audit.md#implementation-boundary)
+uses private visit guards for inert effects. Existing read dispatch does not require the writer.
 
 ## Host example
 

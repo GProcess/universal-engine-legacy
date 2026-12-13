@@ -273,6 +273,10 @@ diagnostics stay host-only. See [controlled races and cost](../evidence/enforcem
 ### Lock and lifetime proof
 
 Use Registry (R), context state (S), Runtime (T) in that order, releasing in reverse.
+The [inert audit admission](../../src/audit/coordinator.cpp) adds the Audit admission lock
+between S and T. A live visit pins the association while storage runs unlocked. The
+[ordering tests](../../tests/audit/admission.cpp) exercise both stop and invalidation orders.
+The proof never grants policy rights. The normal read path stays independent of Audit.
 Runtime owns lifecycle, driver, token dispatch, diagnostics and the original absolute
 deadline under T. Startup, rollback and reverse cleanup invoke hooks outside T. Stop
 closes admission under T before dispatching callbacks outside T. Cleanup waits for dispatch

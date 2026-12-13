@@ -12,6 +12,10 @@ SystemRegistry depends on Registry. The host chooses whether to link SystemNativ
 Optional [Security](../security/authorization.md#portable-policy-contract) also depends on Registry.
 The [private admission state](../../src/admission.hpp) has no Security dependency.
 Only the controlled System compositions combine Security and SystemRegistry.
+Optional [Audit](../security/audit.md#implementation-boundary) has a private yyjson dependency
+and no link to Core, Registry, Security or Runtime. With Security enabled, a separate internal
+[coordinator](../../src/audit/coordinator.cpp) joins the secured visit and journal for inert
+commitment checks. No optional library enters Core.
 The daemon, identity service, production grants and runtime controls are planned.
 The [capability catalog](../capabilities.md) records implementation status,
 identifiers, and verified platform coverage.

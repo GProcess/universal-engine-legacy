@@ -12,6 +12,7 @@ import validate as v
 
 POLICY_IDS = v.EXPECTED["013.1"]
 ENFORCEMENT_IDS = v.EXPECTED["013.2"]
+AUDIT_IDS = v.EXPECTED["013.3"]
 SECURITY_IDS = v.EXPECTED["DD006"]
 
 
@@ -82,7 +83,8 @@ class AggregateTests(unittest.TestCase):
     def issues(self, rows, wrong_revision=None):
         audit = v.Audit(v.ROOT)
         for row in self.rows:
-            audit.nodes["task-" + row["task"]] = dict(
+            key = "M0" if row["pr"] == 13 else "task-" + row["task"]
+            audit.nodes[key] = dict(
                 revision="invalid" if wrong_revision == row["pr"] else row["sha"])
         with patch.object(audit, "data", return_value=rows):
             audit.history()
@@ -90,7 +92,7 @@ class AggregateTests(unittest.TestCase):
 
     def test_summaries(self):
         self.assertEqual(self.issues(self.rows), ["history-gap"])
-        for pr in (9, 10, 11, 12):
+        for pr in (9, 10, 11, 12, 13):
             row = next(r for r in self.rows if r["pr"] == pr)
             rest = [r for r in self.rows if r is not row]
             self.assertIn("history", self.issues(rest))
@@ -100,10 +102,11 @@ class AggregateTests(unittest.TestCase):
 
     def test_repeated_job(self):
         for row in self.rows:
-            if row["pr"] not in (9, 10, 11, 12):
+            if row["pr"] not in (9, 10, 11, 12, 13):
                 continue
             for job in (row["documentation"], row["jobs"][0]):
-                extra = dict(self.rows[0], pr=13, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
+                duplicate = dict(self.rows[0]["jobs"][0], id=job["id"])
+                extra = dict(self.rows[0], pr=14, jobs=[duplicate])
                 self.assertIn("history", self.issues(self.rows + [extra]))
 
 
@@ -187,11 +190,11 @@ class DocumentationTests(unittest.TestCase):
         self.put("README.md", "[Design](" + self.path + ") [Security](" + path + ")")
         v.EXPECTED["DD006"] = SECURITY_IDS
 
-    def policy_cycle(self, cycle="013.1", count_b=8, expected=POLICY_IDS):
+    def policy_cycle(self, cycle="013.1", count_b=8, expected=POLICY_IDS, count_a=10):
         path = f"docs/design/{cycle}.md"
         self.nodes.append(dict(self.nodes[0], id=cycle, target=path))
         entries = []
-        for group, count in (("A", 10), ("B", count_b)):
+        for group, count in (("A", count_a), ("B", count_b)):
             for n in range(1, count + 1):
                 key = f"{cycle}-{group}{n}"
                 self.nodes.append(dict(self.first, id=key, cycle=cycle, defined_by=[cycle],
@@ -202,6 +205,14 @@ class DocumentationTests(unittest.TestCase):
         self.put("README.md", "[Design](" + self.path + ") [Policy](" + path + ")")
         v.EXPECTED[cycle] = expected
         return path, entries
+
+    def test_audit_manifest(self):
+        path, entries = self.policy_cycle("013.3", 12, AUDIT_IDS, 12)
+        report = self.audit("013.3-B12")
+        self.assertEqual(report["totals"]["errors"], 0, report)
+        self.assertEqual(report["cycles"]["013.3"]["defined"], 24)
+        self.put(path, "\n".join(entries[1:]))
+        self.expect("manifest")
 
     def test_enforcement_manifest(self):
         path, entries = self.policy_cycle("013.2", 7, ENFORCEMENT_IDS)

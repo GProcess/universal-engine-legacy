@@ -3,5 +3,14 @@
   "version-semver": "0.0.1",
   "description": "Extensible computing and orchestration engine",
   "license": "Apache-2.0",
-  "dependencies": []
+  "builtin-baseline": "18148ac1cff42d7674d2c95f1c30ed5fa755ed98",
+  "overrides": [{ "name": "yyjson", "version": "0.12.0" }],
+  "features": {
+    "audit": {
+      "description": "Internal persistent audit infrastructure",
+      "dependencies": [
+        { "name": "yyjson", "default-features": false, "features": ["reader", "writer"] }
+      ]
+    }
+  }
 }

@@ -37,6 +37,7 @@ reasoning, without assigning individual votes to the rounds.
 | [DD006](DD006.md) | [Local security](../security/architecture.md#official-daemon) | [013.0](../evidence/security.md) |
 | [013.1](013.1.md) | [Portable policy](../security/authorization.md#portable-policy-contract) | [013.1](../evidence/policy.md) |
 | [013.2](013.2.md) | [Coordinated admission](../security/authorization.md#coordinated-admission) | [013.2](../evidence/enforcement.md) |
+| [013.3](013.3.md) | [Persistent audit](../security/audit.md) | [Partial checks](../evidence/README.md#audit-infrastructure) |
 
 DD006 A–G contexts and unselected alternatives were reconstructed from continuity records.
 H and Tasks 013.1 and 013.2 use semantic translations of available questionnaires.

@@ -63,7 +63,7 @@ requires [gate resolution](docs/security/verification.md) and separate authoriza
 | 013.0 | Specification, traceability, evidence and offline checks only | Integrated in [PR #10](docs/evidence/README.md#push-35) |
 | 013.1 | Portable identity, host association, restrictive grants and Authority adapter. Negative tests with simulated evidence only | Integrated via [PR #11, push #40](docs/evidence/README.md#push-40) |
 | 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | Integrated and qualified for controlled portable reads in [PR #12, push #43](docs/evidence/README.md#push-43) |
-| 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | Suspended for M0. Retain all 24 approved decisions and their alternatives for resumption with 013.2 proof coordination. |
+| 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | [Typed journal and inert admission](docs/security/audit.md#implementation-boundary) implemented under [24 decisions](docs/design/013.3.md). Qualification is incomplete. Windows persistent audit is disabled and its qualification is deferred. |
 | 013.4 | Trusted host integration, native process profile, audited controls, safety stop and lifecycle tests | After 013.2 and 013.3, planned |
 
 Review sequentially. Foreground daemon readiness and handlers, authenticated native IPC,

@@ -27,6 +27,46 @@ jobs:
           cmake --build --preset ${{ matrix.preset }} || exit /b 1
           ctest --preset ${{ matrix.preset }} || exit /b 1
 
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        preset: [debug, release]
+    runs-on: ${{ matrix.os }}
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/.vcpkg
+      VCPKG_DISABLE_METRICS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the manifest baseline with history for the yyjson override
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: microsoft/vcpkg
+          ref: 18148ac1cff42d7674d2c95f1c30ed5fa755ed98
+          path: .vcpkg
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build Audit on Linux with native ext4 fixtures
+        if: runner.os == 'Linux'
+        run: |
+          test "$(findmnt -no FSTYPE -T "$GITHUB_WORKSPACE")" = ext4
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake --build --preset ${{ matrix.preset }} --target audit_admission audit_stack universal_audit_tests
+      - name: Build Audit on Windows without persistent storage
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          set "VCPKG_ROOT=%GITHUB_WORKSPACE%\.vcpkg"
+          call "%GITHUB_WORKSPACE%\.vcpkg\bootstrap-vcpkg.bat" -disableMetrics || exit /b 1
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
+          cmake --build --preset ${{ matrix.preset }} --target audit_admission audit_stack universal_audit_tests || exit /b 1
+      - name: Run Audit tests
+        run: ctest --preset ${{ matrix.preset }} --no-tests=error -R "^audit_"
+
   documentation:
     runs-on: ubuntu-latest
     steps:
