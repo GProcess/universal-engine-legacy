@@ -103,8 +103,14 @@ evidence strength and security independently. No embedded example runs during va
 ## DD006 coverage
 
 Check A8/B11/C12/D12/E16/F16/G16/H18 independently of the 170 historical decisions.
-The 279 decisions exclude observations and invariants indexed as sections. Look up
+The 297 decisions exclude observations and invariants indexed as sections. Look up
 `DD006-A1`, `DD006-H18` or `SEC-INV-09`. Task membership records documentary origin,
-with no integration revision for 013.0. Omitted availability makes no support claim.
+with [013.0 integrated](../evidence/README.md#push-35). Omitted availability makes no support claim.
 The separate [PR #9 summary](../evidence/README.md#push-32) is pinned as reviewed
 aggregates with a distinct Python job.
+
+The independent [013.1 cycle](../design/013.1.md) adds A10/B8 to the 279 prior
+decisions. Use `--lookup 013.1-A1`, `--lookup 013.1-B8` or `--lookup security_allocation`
+for both directions. Its task has no integrated revision. PR #9 and PR #10 have separate
+sorted-key summary digests, task revision checks and globally unique job IDs. Aggregate
+rows carry no invented per-test timings.

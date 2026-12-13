@@ -96,3 +96,7 @@ No account name, single field or nonzero UID suffices. No automatic privilege dr
 elevation or intentional identity change beyond scoped inspection and restoration.
 Qualify process profile, [storage](../security/audit.md) and IPC peers independently
 per platform. Exact profiles await [approval](../security/verification.md).
+
+The [local portable checks](../evidence/policy.md) exercise structural SID and scoped UID
+values in the same Windows process. Linux execution and native evidence for both systems
+remain open. Security can be built with SystemNative disabled.

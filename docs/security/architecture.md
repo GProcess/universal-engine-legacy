@@ -176,6 +176,8 @@ available. Production identity, immutable policy and independent audit are manda
 for the planned daemon. Never substitute a legacy callback when a guarantee is missing.
 Follow [identity and enforcement](authorization.md), [durability](audit.md),
 [Runtime ordering](../architecture/runtime.md#secure-host) and [approval gates](verification.md).
+The [portable policy](authorization.md#portable-policy-contract) covers a simulated host
+through individual decisions. Its lifetime protection ends with the synchronous borrow.
 The sequence above elides refusal after an initial allow. Failure to establish durable
 intent or final admission suppresses execution. Denials also require eligible disclosure.
 

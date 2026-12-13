@@ -13,6 +13,10 @@
 
 namespace universal {
 
+namespace detail {
+struct CompositionReview;
+}
+
 /// Exact contract version. All three components participate in matching.
 struct ContractVersion {
     std::uint32_t major, minor, patch;
@@ -69,6 +73,7 @@ class Contract {
   private:
     friend class Binding;
     friend class Registry;
+    friend struct detail::CompositionReview;
     template <class> struct Tag {};
     static std::string checked_id(std::string_view id);
     Contract(std::type_index type, Descriptor descriptor)
@@ -136,6 +141,7 @@ class Binding {
 
   private:
     friend class Registry;
+    friend struct detail::CompositionReview;
     template <class C> struct Frame {
         const typename C::Input& input;
         std::optional<Result<typename C::Output>> result;
@@ -173,6 +179,7 @@ class Provider {
   private:
     friend class Binding;
     friend class Registry;
+    friend struct detail::CompositionReview;
     struct Storage {
         virtual ~Storage() = default;
         virtual std::type_index type() const = 0;

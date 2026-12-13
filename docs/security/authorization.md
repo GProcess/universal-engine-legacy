@@ -94,6 +94,145 @@ bounds and complete construction before publication. Unknown entries, inaccessib
 files or partial failure reject startup. Restart to change policy. Defer role, attribute,
 relationship and delegation models.
 
+## Portable policy contract
+
+[Task 013.1](../design/013.1.md) implements a portable subset for trusted in-process
+composition. Build `Universal::Security` with `UNIVERSAL_SECURITY=ON` (default).
+OFF omits the library and its tests. The library links Registry. The internal
+[System adapter](../../src/system_policy.hpp) requires SystemRegistry only in compositions
+that use it. SystemNative is independent. The CLI has no Security dependency.
+
+### Values and admission
+
+The public [security header](../../include/universal/security.hpp) exposes structural
+values, borrowed removal keys and move-only context and lease handles. It exposes no
+issuer. `Principal::windows` takes the exact revision 1 SID bytes, including an eight-byte
+header and zero through fifteen four-byte subauthorities. Count determines length, so
+canonical zero-filled internal tail storage cannot equate two different lengths.
+`Principal::linux_uid` checks a 64-bit unsigned input before conversion, accepting
+0 through 4,294,967,294. Malformed input returns `invalid_argument`. Equality compares
+kind, all 16 domain bytes and native value. Only a trusted issuer can associate a domain
+with an authority. Preserve it within that scope, use distinct identifiers for independent
+authorities and refuse ambiguous scope. Zero has no special privilege. The fixture uses
+one local domain and a distinct comparison domain. Persistence and acquisition are open.
+
+[Evidence](../../src/security_internal.hpp) owns a Principal and separate provenance,
+identity, domain and restriction facts. Only the [test fixture](../../tests/security/check.hpp)
+defines the issuer for simulated evidence. The reviewed simulation requires established
+identity, domain and restrictions, with restrictions preserved. Only peer transport is
+inapplicable because the host is in-process. Unknowns, other provenance and incompatible
+restrictions refuse owner and caller admission with `permission_denied`. An admitted
+different principal receives no rights. Native profiles, owner bootstrap and refresh
+remain open. C++ access control guards against mistakes within a trusted process.
+Hostile in-process code already has host privileges.
+
+### Host procedure and lifetime
+
+1. In a trusted fixture assemble `system_plan` from the exact reviewed factory with
+   `FactoryEffects::construction_only`. Keep captures alive until release. Assembly may
+   allocate and throw. Treat failure as failed startup. Call `Boundary::compose` with
+   eligible owner evidence, the consumed plan and optional borrowed removals. Keep all
+   views stable through return. Do not retain aliases to transferred providers.
+2. On success retain the state and transfer exclusive Registry ownership into Runtime
+   before starting. The installed Authority holds shared state without a back reference.
+   Restrict direct access to state and diagnostics to trusted code.
+3. Call `Boundary::admit` for fresh eligible evidence. Keep the unique Context stationary
+   while other threads use it. Call `Context::acquire` for each operation and hold its
+   Lease from before borrowing `caller()` until after list, describe or invoke returns,
+   including queueing, activation and provider work. Never retain or serialize the address.
+   See [controlled host](../../tests/security/check.hpp) and [concurrent use](../../tests/security/identity.cpp).
+4. Invalidate definitively on change, then use a fresh Context. Destruction also invalidates.
+   A retained handle or lease pins the slot and shared state. The final release destroys
+   the association before reuse. No legal borrow can outlive that release. A stale pointer
+   cannot distinguish a successor. Stop and join Registry users before Runtime destruction.
+   A surviving lease retains only state, never the Registry.
+
+One state mutex serializes slot creation, validity, ownership, lease counts and the initial
+association check. Slot emplacement and handle transfer need no heap allocation. No external
+callback, I/O, dispatch lock or drain occurs under this mutex. Evaluation linearizes at
+the validity check and finishes against immutable policy outside the lock. Invalidation
+can return while a previously ordered evaluation or effect is running. It closes future
+acquisitions and evaluations. Lock failure during acquisition or admission gives
+`internal_error`. An integrity failure locking for noexcept invalidation or release is fatal.
+Targeted wait notification, joint commitment and publication remain [013.2 work](verification.md).
+
+### Composition and removal keys
+
+The trusted assembly plan is internal. It pairs each actual factory and binding set with
+a reviewed provider template and effect assertion before transfer. Review the callable
+itself to establish construction without collection. Neither its type nor its name
+establishes behavior. [Validation](../../src/security_policy.cpp) checks actual provider,
+instance, requirement, activation mode, typed bindings and dispatch functions. Compare
+exact contract tags, versions, input/output types and unique unordered requirements against
+reviewed definitions. The System adapter pins the six IDs, signatures, version 0.1.0,
+read kind and leaf/aggregate sets independently of [canonical definitions](../../src/system_registry.cpp).
+Copy bounded contracts and detach binding storage for Registry. DD005 validates the same
+composition including duplicates, member leaves and same-instance coverage before return.
+No factory runs during review. No partial instance escapes on failure.
+
+The owner is fixed once per policy. Grants bind permission IDs to reviewed reads at the
+exact target. Other Access categories use explicit rights. For configuration supply
+`std::nullopt` for the baseline or a nonempty span of `Removal` records. An empty selected
+span, invalid key, duplicate, unavailable entitlement or malformed composition fails with
+`invalid_argument`. Addition has no representation. Never convert a selection failure
+to absence. Restart for changes. Each removal matches the full tuple below exactly.
+
+| Access | Selector and capability field | Decision |
+| --- | --- | --- |
+| discover | Empty and empty | Authorize list, still filter each row |
+| resolve_scope | Empty or provider only, read ID | Require explicit completeness for that precise scope before lookup |
+| inspect | Exact, read ID | Authorize key knowledge, including explicitly reviewed absence. Descriptor checks also require an actual binding |
+| invoke | Exact, permission ID | Require read and all declared permissions and members within this context |
+| activate | Exact, empty | Require approved lazy factory plus invocation rights on the requested descriptor and members |
+| disclose_codes | Exact, read ID | Require invocation and applicable disclosure rights. DD005 still strips raw details |
+| startup | Exact, empty | Only explicitly reviewed eager factory, null caller, no descriptor or capability. Absent from System baseline |
+
+Every client call needs an associated valid lease. Discover and resolution omit descriptors.
+Inspect supports both forms. Activation, invocation and disclosure require matching descriptors
+and visible keys. Reject inconsistent fields or unknown Access. Visibility includes all
+direct members. Compute completeness after reductions against every actual binding regardless
+of state, including disabled siblings. An explicit scope entitlement can cover zero matches.
+Check each reviewed exact aggregate key and all its direct members even where that
+aggregate is absent. Removing exact knowledge of a member closes the covering aggregate
+scopes even without an exact aggregate entitlement. This affects the capability-only
+scope and that provider's scope. An independently complete provider retains its own
+visibility. Absence alone grants nothing. Removing invocation can leave discovery intact.
+Removing activation affects future lazy acquisition. Active use still checks invocation. Both planned
+Runtime IDs are excluded from executable policy. Only `Reason::permitted` maps to allow.
+Ordinary refusals give deny. Evaluation faults give uncertain. Both refuse access.
+
+### Resource accounting
+
+Fixed simultaneous ceilings per instance have no tunable or unlimited setting.
+
+| Resource | Maximum |
+| --- | ---: |
+| Retained slots, including invalidated entries | 64 |
+| Direct invocation grants, other access entries, selected reductions | 256 each |
+| Reviewed contracts, bindings | 256 each |
+| Effects, permissions, direct member references per contract | 16 each |
+| Sum of those three list lengths across contracts | 4,096 |
+| Policy text | 1,048,576 bytes |
+| Identifier, segment, segments per ID | 255 bytes, 63 bytes, 16 |
+| Instance | One segment |
+| SID, UID, domain | 68 bytes, 32 bits, 16 bytes |
+
+Use the [shared DD005 parser](../../src/identifier.hpp). Each provider consumes at least
+one binding. Each slot checks lease count before increment at floor(INT32_MAX / 65),
+leaving shared ownership headroom on both targets. The host must also bound concurrent
+work and its own references. Under the slot mutex an empty slot is reserved and published
+in one nonthrowing operation. Exhaustion and allocation failure give `resource_exhausted`.
+
+Charge every stored descriptor ID, effect, permission and member ID plus each occurrence
+of provider, instance and capability in a grant or access entry, including disabled rights.
+Reductions are borrowed and fold into enable bits. Completeness and binding flags add no
+text. Bound input cardinalities and use checked subtraction before policy copies.
+The host owns prior assembly allocations and captures. The Registry owns a separate
+DD005 copy of the validated metadata and its indexes. During construction these coexist
+with the plan and policy. Vector capacity, terminators, object storage, allocator overhead,
+fixed slots and construction scratch are separate from logical text. See [measurements](../evidence/policy.md#measurements).
+Evaluation uses bounded scans with no worker, polling, I/O, history or cache.
+
 ## Commitment order
 
 [Dispatch](../../src/registry.cpp) calls a host Authority with an AccessRequest.

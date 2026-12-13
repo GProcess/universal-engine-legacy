@@ -35,6 +35,7 @@ reasoning, without assigning individual votes to the rounds.
 | [DD005](DD005.md) | [Registry](../architecture/registry.md) | [012](../evidence/README.md#task-012) |
 | [DOC001](DOC001.md) | [Documentation standard](DOC001.md) | [012.1](../evidence/local.md) |
 | [DD006](DD006.md) | [Local security](../security/architecture.md#official-daemon) | [013.0](../evidence/security.md) |
+| [013.1](013.1.md) | [Portable policy](../security/authorization.md#portable-policy-contract) | [013.1](../evidence/policy.md) |
 
 DD006 preserves translated question contexts and every offered architecture option.
 The owner-approved registers support the decisions and choice A. Individual vote dates and

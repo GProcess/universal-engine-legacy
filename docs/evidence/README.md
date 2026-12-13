@@ -262,3 +262,32 @@ synthetic PR #31 and local results.
 84/84 CTest executions across four builds. Documentation reported 46 documents,
 1,579 links, 332 nodes, zero errors and two cautions covering diagram review and historical
 gaps. See [013.0](security.md) separately.
+
+## Push 35
+
+The supplied independent review of 13 December 2026 reconciled GitHub metadata, comparison,
+job states and checkout logs for [PR #10](https://github.com/GProcess/universal-engine/pull/10).
+The authorized squash advanced main from `71fcf54779cbc2e99dc35602bfc044e8ea951755`
+to `ec1bd207932d3d104fece5c6a6f076ade3893161`. The closed PR changed 29 files
+with 2,317 insertions and 24 deletions. Engine version stayed at 0.0.1.
+[Push #35](https://github.com/GProcess/universal-engine/actions/runs/49114928421)
+completed successfully. All five jobs checked out the integrated revision.
+
+| Job | ID | Passed | Displayed seconds |
+| --- | --- | --- | --- |
+| Windows Debug | 151082923367 | 21/21 CTest | 2.88 |
+| Windows Release | 151082923547 | 21/21 CTest | 2.74 |
+| Ubuntu Debug | 151082923597 | 21/21 CTest | 0.36 |
+| Ubuntu Release | 151082923614 | 21/21 CTest | 0.25 |
+| Documentation | 151082923689 | 29/29 Python | 0.223 unittest |
+
+The [ledger](ci.json) records 84 CTest executions including repeats and 29 Python tests.
+No raw per-test series was supplied. The validator reported 51 documents, 2,146 links,
+483 nodes, zero errors and two warnings about review of 16 diagrams and unavailable
+historical dates and raw measurements. Preserve the earlier [local report](security.md)
+and [push #32](#push-32) separately.
+
+Excluded from integrated totals, branch push #33 (49114039092) ran on reviewed head
+`6098418a70cee6c9ec2033aba677d29ff83a7d73` and PR #34 (49114604150) ran on
+synthetic merge `f4f05cf107f606bf809c65ff8ce6a33852ff556e`. Both passed five jobs,
+84 CTest executions and 29 Python tests each. None included the [013.1 implementation](policy.md).
