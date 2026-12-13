@@ -83,6 +83,22 @@ struct Socket final : Channel {
         return session.check();
     }
 };
+
+Status connected(int fd, const Session& session) {
+    Socket channel(session, fd);
+    if (!channel.verified())
+        return std::unexpected(Error::denied);
+    auto result = exchange(channel, session.server);
+    if (!result || !session.server)
+        return result;
+    // Keep peer evidence live until the client has consumed the response.
+    if (auto wait = wait_for(fd, POLLIN, session); !wait)
+        return wait;
+    char extra{};
+    if (recv(fd, &extra, 1, 0) != 0)
+        return std::unexpected(Error::protocol);
+    return {};
+}
 } // namespace
 
 Status run(const Session& session) {
@@ -111,7 +127,6 @@ Status run(const Session& session) {
     if (local.fd < 0)
         return std::unexpected(Error::unavailable);
     auto* addr = reinterpret_cast<sockaddr*>(&address);
-    Descriptor accepted;
     if (session.server) {
         if (bind(local.fd, addr, sizeof(address)))
             return std::unexpected(Error::unavailable);
@@ -120,29 +135,24 @@ Status run(const Session& session) {
             return std::unexpected(Error::unavailable);
         if (session.ready)
             session.ready();
-        if (auto wait = wait_for(local.fd, POLLIN, session); !wait)
-            return wait;
-        accepted.fd = accept4(local.fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
-        if (accepted.fd < 0)
-            return std::unexpected(Error::transport);
+        for (;;) {
+            if (auto wait = wait_for(local.fd, POLLIN, session); !wait)
+                return wait;
+            Descriptor accepted{accept4(local.fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC)};
+            if (accepted.fd < 0)
+                return std::unexpected(Error::transport);
+            if (!session.repeat)
+                return connected(accepted.fd, session);
+            Session peer = session;
+            peer.deadline = Clock::now() + std::chrono::seconds(5);
+            (void)connected(accepted.fd, peer);
+        }
     } else {
         if (lstat(endpoint.path.c_str(), &info) || !S_ISSOCK(info.st_mode) || info.st_uid != uid)
             return std::unexpected(Error::denied);
         if (connect(local.fd, addr, sizeof(address)))
             return std::unexpected(Error::unavailable);
     }
-    Socket channel(session, session.server ? accepted.fd : local.fd);
-    if (!channel.verified())
-        return std::unexpected(Error::denied);
-    auto result = exchange(channel, session.server);
-    if (!result || !session.server)
-        return result;
-    // Keep peer evidence live until the client has consumed the response.
-    if (auto wait = wait_for(accepted.fd, POLLIN, session); !wait)
-        return wait;
-    char extra{};
-    if (recv(accepted.fd, &extra, 1, 0) != 0)
-        return std::unexpected(Error::protocol);
-    return {};
+    return connected(local.fd, session);
 }
 } // namespace universal::ipc::detail

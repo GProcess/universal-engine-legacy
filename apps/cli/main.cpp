@@ -9,6 +9,10 @@
 #include <universal/native_system_provider.hpp>
 #endif
 
+#ifdef UNIVERSAL_IPC
+#include <universal/ipc.hpp>
+#endif
+
 #include <iostream>
 #include <string_view>
 
@@ -30,12 +34,27 @@ universal::Result<universal::SystemInfo> read_local_info() {
 
 int main(int argc, char* argv[]) {
     if (argc == 1 || (argc == 2 && std::string_view{argv[1]} == "--help")) {
-        std::cout << "Usage: universal [--help | --version | local system info | daemon run --experimental ...]\n";
+        std::cout << "Usage: universal [--help | --version | local system info | daemon run --experimental ... | client hello --instance ID]\n";
         return 0;
     }
     if (argc == 2 && std::string_view{argv[1]} == "--version") {
         std::cout << "Universal Engine " << universal::version() << '\n';
         return 0;
+    }
+    if (argc == 5 && std::string_view(argv[1]) == "client" &&
+        std::string_view(argv[2]) == "hello" && std::string_view(argv[3]) == "--instance") {
+#ifdef UNIVERSAL_IPC
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        auto result = universal::ipc::hello(argv[4], deadline);
+        if (result) {
+            std::cout << *result << '\n';
+            return 0;
+        }
+        std::cerr << "Local hello failed. Check the instance and process profile.\n";
+#else
+        std::cerr << "Local IPC unavailable in this build.\n";
+#endif
+        return 1;
     }
     if (argc >= 3 && std::string_view(argv[1]) == "daemon" &&
         std::string_view(argv[2]) == "run") {

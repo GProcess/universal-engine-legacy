@@ -1,6 +1,6 @@
 # Local IPC and protocol specification
 
-**Accepted architecture** · [Isolated hello](#isolated-hello) implemented · daemon integration planned
+**Accepted architecture** · [Isolated hello](#isolated-hello) implemented · experimental foreground integration available
 
 [ADR 0006](../decisions/0006-local-ipc-and-protocol.md) records the decision. The
 [security architecture](../security/architecture.md#identity-and-transport) defines trust and
@@ -106,7 +106,8 @@ for partial data, metadata and errors. A refusal cannot establish whether an eff
 ## Isolated hello
 
 M2.1 exposes [Universal::IPC](../../include/universal/ipc.hpp) only when UNIVERSAL_IPC is ON.
-It has no Core, Security, Audit or daemon link. No CLI command or protected method is available.
+The library has no Core, Security, Audit or daemon dependency. The
+[experimental listener](#experimental-listener) and CLI use it for compatibility only.
 Use a trusted host and an ordinary local account. Choose a fresh instance of 1–32 lowercase
 ASCII letters or digits. Call `serve` once and start `hello` from another process after the
 ready callback. Each call accepts a steady deadline and optional stop token.
@@ -144,16 +145,38 @@ in order.
 ```
 
 IDs use the instance character and length limits independently. Require exactly these fields,
-a matching ID and integer version 1. The pinned yyjson 0.12.0 reader handles strict UTF-8
+a matching ID and the exact raw integer token `1`. The pinned yyjson 0.12.0 reader handles strict UTF-8
 JSON without a new dependency. Check full consumption, decoded lengths, required names,
 types and object sizes, including duplicates. The fixed reply interpolates only the validated
 ID. Close silently on invalid input, unsupported calls, batches, notifications or failed
 checks. There is no wire diagnostic or retry. Client closure follows receipt. Extra frames
 are never dispatched. Reusable sessions remain future work.
 
-One absolute budget of at most five seconds covers accept, request, response and waiting
+For one-shot calls, one absolute budget of at most five seconds covers accept, request, response and waiting
 for client closure. Waits sample cancellation within 20 ms absent scheduling delays.
 Use nonblocking socket I/O or overlapped pipe I/O. Cancel pending Windows operations and
 drain completion before freeing buffers. OS calls, cancellation drainage and trusted
 callbacks have no hard real-time bound. A timeout cannot retract bytes already sent.
 See [trust limits](../security/threat-model.md#isolated-ipc) and [checks](../evidence/README.md#ipc-checks).
+
+## Experimental listener
+
+M2.2 adds [explicit instance selection](../guides/start.md#experimental-foreground)
+to the experimental host. Linux binds the same 32 lowercase hexadecimal ID used for
+the required ext4 journal. Windows uses the IPC instance syntax and keeps durable storage
+disabled. Plain daemon startup remains unavailable. No provider or Runtime method, client
+grant, official health signal or readiness assertion crosses this channel.
+
+After Runtime startup and required journal recording, the driver runs
+`serve_until_stopped` on a dedicated thread. It holds one socket or pipe across clients.
+The listening diagnostic follows native endpoint creation. Each client invocation calls
+`hello` once. The server processes one connection at a time, verifies new peer evidence
+and applies the [one-frame contract](#isolated-hello) with a fresh five-second deadline
+after accept. The idle listener waits until cancellation. Busy clients may fail or time out.
+A rejected, disconnected or timed-out peer loses its connection without affecting the next
+one. There is no session reuse or replay.
+
+Native stop cancels pending accept and active I/O. Listener failure wakes the stop receiver
+and fails the host. The driver joins the listener before final Runtime and journal cleanup.
+The [audit requirements](../security/audit.md#implementation-boundary) remain in force.
+See [scoped checks](../evidence/README.md#daemon-hello-checks).

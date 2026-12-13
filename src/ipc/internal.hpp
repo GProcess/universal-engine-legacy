@@ -14,6 +14,8 @@ struct Session {
     bool server;
     void (*ready)() noexcept;
 
+    bool repeat{};
+
     Status check() const;
     int wait_ms() const;
 };

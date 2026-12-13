@@ -329,6 +329,8 @@ reads and their final disclosure checks within visit drainage. No client stop pa
 
 The [foreground driver](../../apps/cli/daemon.cpp) starts its audit component before Registry.
 A dedicated receiver accepts native stop while the driver waits or performs synchronous I/O.
+With [hello enabled](ipc.md#experimental-listener), native stop cancels the listener
+independently of journal maintenance. Join it before Runtime cleanup.
 Registry drains before final reconciliation. The writer survives Runtime termination to record
 the actual outcome. The driver checks the original deadline again after terminal recording.
 A late or failed write can fail the host without changing the Runtime result.

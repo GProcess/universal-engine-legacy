@@ -4,6 +4,7 @@
 
 | Capability | Status | Available interface | CTest coverage |
 | --- | --- | --- | --- |
+| Connect to an experimental foreground host | Optional Windows and Linux x64 | [`universal client hello --instance ID`](guides/start.md#check-the-local-protocol) | `ipc_daemon` |
 | Check local protocol compatibility | Optional experimental Windows and Linux x64 IPC | [C++ one-shot hello](architecture/ipc.md#isolated-hello) | `ipc_native`, `ipc_protocol` |
 | Inspect the current system | Implemented with SystemNative | [`universal local system info`](guides/start.md#try-the-cli) | `cli_local_system`, `cli_output`, `cli_invalid` |
 | Display usage | Implemented | CLI `--help` or invocation without arguments | `cli_help`, `cli_no_args` |
@@ -42,13 +43,13 @@ and [native verification scope](architecture/system-provider.md#verification-sco
 [in-process discovery and dispatch](architecture/registry.md).
 All six contracts are version 0.1.0. The optional lazy `system.native/default` requires
 explicit host authorization for each requested read and every aggregate member. Reads run
-with process privileges and can reveal host details. Daemon IPC and its CLI client remain planned. The two
+with process privileges and can reveal host details. Protected IPC remains planned. The two
 Runtime identifiers are [approved](design/DD006.md#dd006-g7). Production identity, policy,
 daemon audit and controls remain unavailable. Optional [Audit](security/audit.md#implementation-boundary)
 implements twenty typed events and Linux ext4 storage. [Push #53](evidence/README.md#push-53)
 covers PR #14. The [experimental foreground host](guides/start.md#experimental-foreground)
 has [local evidence](evidence/README.md#foreground-checks) only. Windows storage remains
-unavailable. Neither experimental host accepts clients.
+unavailable. Only the [version exchange](evidence/README.md#daemon-hello-checks) accepts clients.
 
 | Identifier | Operation | Responsible component | Status |
 | --- | --- | --- | --- |

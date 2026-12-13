@@ -88,10 +88,12 @@ See [verification](../evidence/local.md) for exercised toolchains.
 
 Use an ordinary account on [eligible x64 hosts](../architecture/platforms.md#experimental-process-profiles).
 The optional build requires the [Audit dependency](../security/audit.md#implementation-boundary)
-and vcpkg with the repository manifest. From Bash, with VCPKG_ROOT set, run
+and vcpkg with the repository manifest. For hello, also check the [native IPC prerequisites](../architecture/ipc.md#isolated-hello)
+including Python for tests. Keep Security and the native System Provider enabled. From
+Bash, with VCPKG_ROOT set, run
 
 ```sh
-cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/foreground --target universal
 ```
 
@@ -102,7 +104,7 @@ Keep its instance ID stable on restart. In this example run the first two lines 
 mkdir -m 700 "$HOME/ue-audit"
 instance=$(tr -d '-' </proc/sys/kernel/random/uuid)
 printf '%s\n' "$instance"
-./build/foreground/universal daemon run --experimental 3 "$instance" 3<"$HOME/ue-audit"
+./build/foreground/universal daemon run --experimental 3 --instance "$instance" 3<"$HOME/ue-audit"
 ```
 
 Save the printed 32 lowercase hexadecimal characters separately. Set `instance` to that value
@@ -112,13 +114,40 @@ directory. Preserve failed or incomplete journals for trusted review.
 On Windows use an x64 MSVC developer PowerShell with VCPKG_ROOT set.
 
 ```powershell
-cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/foreground --target universal
-.\build\foreground\universal.exe daemon run --experimental
+.\build\foreground\universal.exe daemon run --experimental --instance demo
 ```
 
 Expect an experimental running message on stderr. Windows reports durable audit unavailable
-pending NTFS qualification. Neither mode opens an endpoint or permits protected client effects.
+pending NTFS qualification. Wait for `Experimental hello listening.` before connecting.
+The startup message alone does not establish a bound endpoint. Without `--instance`, the
+original commands (bare ID after descriptor on Linux, no arguments after `--experimental`
+on Windows) retain foreground-only behavior. Neither form permits protected client effects.
+
+### Check the local protocol
+
+In a second terminal under the same ordinary account, use the same build and instance.
+On Linux set `instance` to the printed ID from the first terminal.
+
+```sh
+./build/foreground/universal client hello --instance "$instance"
+```
+
+On Windows use the selected name (1–32 lowercase ASCII letters or digits).
+
+```powershell
+.\build\foreground\universal.exe client hello --instance demo
+```
+
+Expect only `1` on stdout and exit 0. Repeat after each call returns. Each invocation opens
+a fresh connection. This checks compatibility only. There is no discovery, automatic retry,
+official readiness or control command. Missing selection exits 2. Invalid or unavailable
+instances, unsupported builds and verification failures exit 1. Check both profiles and the
+[endpoint rules](../architecture/ipc.md#experimental-listener). A second listener on the same
+instance must fail. Run `ctest --test-dir build/foreground -R "^ipc_daemon$" --no-tests=error`
+on an eligible host for the [end-to-end check](../evidence/README.md#daemon-hello-checks).
+
 Use Ctrl+C to stop, Ctrl+Break on Windows or SIGTERM on Linux. Expect a stopped message and
 exit 0 after cleanup. Forced termination can leave incomplete evidence. Exit 1 indicates refusal
 or failure. Check the process profile, build options, directory permissions, writer conflicts

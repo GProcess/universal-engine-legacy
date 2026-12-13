@@ -97,7 +97,8 @@ Status exchange(Channel& channel, bool server) {
 
 Status execute(Session session) noexcept {
     try {
-        session.deadline = std::min(session.deadline, Clock::now() + 5s);
+        if (!session.repeat)
+            session.deadline = std::min(session.deadline, Clock::now() + 5s);
         if (!identifier(session.instance))
             return std::unexpected(Error::unavailable);
         if (auto check = session.check(); !check)
@@ -112,6 +113,13 @@ Status execute(Session session) noexcept {
 detail::Status serve(std::string_view instance, Deadline deadline, std::stop_token stop,
                      void (*ready)() noexcept) noexcept {
     return detail::execute({instance, deadline, stop, true, ready});
+}
+
+detail::Status serve_until_stopped(std::string_view instance, std::stop_token stop,
+                                   void (*ready)() noexcept) noexcept {
+    if (!stop.stop_possible())
+        return std::unexpected(Error::unavailable);
+    return detail::execute({instance, Deadline::max(), stop, true, ready, true});
 }
 
 std::expected<unsigned, Error> hello(std::string_view instance, Deadline deadline,
