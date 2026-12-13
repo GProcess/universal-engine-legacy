@@ -6,6 +6,12 @@
   "builtin-baseline": "18148ac1cff42d7674d2c95f1c30ed5fa755ed98",
   "overrides": [{ "name": "yyjson", "version": "0.12.0" }],
   "features": {
+    "ipc": {
+      "description": "Local protocol reader",
+      "dependencies": [
+        { "name": "yyjson", "default-features": false, "features": ["reader"] }
+      ]
+    },
     "audit": {
       "description": "Internal persistent audit infrastructure",
       "dependencies": [

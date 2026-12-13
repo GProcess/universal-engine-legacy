@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
+option(UNIVERSAL_IPC "Build isolated local hello transport" OFF)
+if(UNIVERSAL_IPC)
+    list(APPEND VCPKG_MANIFEST_FEATURES ipc)
+endif()
 option(UNIVERSAL_AUDIT "Build internal audit infrastructure" OFF)
 if(UNIVERSAL_AUDIT)
     list(APPEND VCPKG_MANIFEST_FEATURES audit)
@@ -90,6 +94,14 @@ static_assert(sizeof(void*) == 8);
 ]=] NO_CACHE)
     set(${result} "${is_x64}" PARENT_SCOPE)
 endfunction()
+
+if(UNIVERSAL_IPC)
+    universal_check_native_target(ipc_supported)
+    if(NOT ipc_supported)
+        message(FATAL_ERROR "IPC requires Windows or Linux x64")
+    endif()
+    add_subdirectory(src/ipc)
+endif()
 
 set(universal_has_system_native FALSE)
 if(NOT UNIVERSAL_SYSTEM_NATIVE STREQUAL "OFF")

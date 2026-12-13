@@ -637,3 +637,38 @@ passed after adding missing DD006-G8–G10 evidence links. The 36 Python tests p
 Validation retained warnings for visual review of 16 diagrams and unavailable historical vote
 dates and raw series. No new diagram or release claim. Independent review, hosted CI for this
 change, post-merge reconciliation, NTFS durability and official qualification remain pending.
+
+## Foreground integration
+
+PR #15 merged at f32d8a5f2b7d46cd8f1868768f6c0353c1c02e3a.
+[Push CI](https://github.com/GProcess/universal-engine/actions/runs/49163729062)
+reported all nine jobs successful via gh run list by commit and gh run view by job.
+Documentation 151238328714, Ubuntu build Debug/Release 151238329168/151238328939,
+Windows build 151238329023/151238328991, Ubuntu audit 151238329146/151238329231 and
+Windows audit 151238328903/151238329122. This reconciles the preceding pending push
+status at job level. Individual logs and test totals were not requalified.
+
+## IPC checks
+
+M2.1 working tree based on that merge. ADR0006, DD006 A2, A8, B2, B5–B9, H8, H12,
+OBS-10 and DOC001 C2, D1, E2, G1–G2, H1–H3 apply. Follow the [build and wire guide](../architecture/ipc.md#isolated-hello).
+Local equivalents used cached yyjson 0.12.0, Debug Ninja and focused targets, with
+Windows MSVC 19.51 x64 using an alternate build directory and Audit enabled, and
+Fedora WSL2 x64 kernel 6.6 GCC 16.2 using CMAKE_PREFIX_PATH with Audit off.
+Initial harness runs preceded the Python fixture and the restricted Windows token
+was refused. Ran the complete fixture as ordinary users. Windows passed ipc_native,
+ipc_protocol and audit_official_refusal. Fedora passed both IPC tests.
+
+[Native subprocess checks](../../tests/ipc/native.py) observed version 1, collision and
+endpoint refusal, anonymous Windows or no-new-privileges Linux denial, fragmented maximum
+frame, empty and oversized declarations, invalid UTF-8, nested and malformed JSON,
+duplicates, notification silence, batches, version and method rejection, truncation,
+deadline, cancellation and repeated instance reuse. [Controlled replies](../../tests/ipc/protocol.cpp)
+checked correlation, extra fields, incompatible results and refusal before sending.
+No cross-account matrix, kernel fault injection, fuzzing, Release local run, independent
+Chat review, integrated CI or release qualification. No production security claim.
+
+DOC001 local checks from [Contributing](../../CONTRIBUTING.md#documentation) passed
+36 Python tests and validation with zero errors. Warnings retain the 16-diagram visual
+review and unavailable historical vote dates and raw series. No new diagram. Reviewed
+new sources and test files locally. Hosted PR and post-merge results remain pending.

@@ -8,7 +8,7 @@ identity assertion, dispatch, IPC or fallback after denial. Daemon authorization
 
 PR #6 integrated the native C++ System
 Provider. PR #7 integrated a local lifecycle library for trusted C++ callers.
-The daemon, IPC, extension loading, network listeners, and credential storage are planned.
+The official daemon, integrated IPC, extension loading, network listeners, and credential storage are planned.
 This model guides the design of those subsystems and must
 evolve with their trust boundaries.
 
@@ -129,3 +129,25 @@ Treat console events and signals as unattributed safety requests. Keep the recei
 from storage. The host offers no client input, IPC, configuration or protected control channel.
 Windows explicitly omits durable storage. Linux aborts on required storage failure. Never
 select an experimental path automatically after refusal.
+
+## Isolated IPC
+
+Only [hello](../architecture/ipc.md#isolated-hello) crosses this boundary. Treat all input
+as hostile even after admission. The version discloses no provider, account or host data.
+No policy lease, engine permission, business dispatch or audit exemption is issued.
+
+- Windows uses a local pipe named ue-SID-instance with a single first instance, remote
+  rejection and owner-only DACL. The client checks owner and ACL, server PID, creation
+  time, live process handle and primary token. It requests identification only. The server
+  acquires the last writer's token after header and payload reads, immediately reverts
+  (fatal on failure), checks impersonation level, SID and ordinary token properties.
+- Linux uses a filesystem socket in `/tmp/ue-UID-instance/ipc` under sticky root-owned
+  /tmp and a verified owner-only 0700 directory. Check socket ownership, SO_PEERCRED UID
+  and GID, and the [ordinary profile](../architecture/platforms.md#experimental-process-profiles)
+  against procfs with a live SO_PEERPIDFD peer. Missing evidence refuses admission.
+- Handles are non-inheritable across exec or Windows process creation by default. Fork,
+  deliberate transfer, same-user name substitution, changing restrictions, thread identity
+  and process compromise limit attribution. Linux process status samples the leader.
+  Connection credentials and last-write evidence cannot prove every byte's original sender.
+  A matching account does not authenticate a particular application. Local denial of service
+  remains possible. Preserve the official exposure gate and Windows durable audit refusal.

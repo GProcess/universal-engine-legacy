@@ -26,3 +26,18 @@
 - Use comprehensive hosted CI and independent Chat review. Obtain explicit owner approval
   for consequential design changes and merges. Require authorization for Git actions. One
   task approval may cover commit, push and PR creation together. Authorize publication separately.
+
+## Autonomous execution
+
+- Execute approved tasks autonomously without routine questions.
+- Reuse accepted decisions and existing evidence.
+- Choose the simplest safe implementation.
+- Prioritize working vertical slices over exhaustive exploration.
+- Do not repeatedly inspect unchanged files or rerun valid checks.
+- After two unsuccessful attempts, change strategy.
+- Document and defer blocked nonessential items.
+- Continue independent work rather than blocking the entire task.
+- Never weaken security requirements.
+- Escalate only consequential unresolved decisions or hard blockers.
+- Stop once acceptance criteria are satisfied.
+- Keep progress updates and reports concise.

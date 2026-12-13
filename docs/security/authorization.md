@@ -27,7 +27,7 @@ requires fatal termination before further business work.
 On Linux treat [SO_PEERCRED](https://man7.org/linux/man-pages/man7/unix.7.html) as
 connection-time evidence. Verify namespace scope and refuse ambiguity. Neither PID reuse
 nor mutable procfs observations provide stable identity. Justify additional labels or
-credentials separately. These are native design constraints, pending real IPC tests.
+credentials separately. These are native design constraints, with [isolated IPC evidence](../evidence/README.md#ipc-checks).
 
 Refresh as transport guarantees and risk require, without permanent process polling.
 Significant change definitively invalidates the association. Establish a fresh context

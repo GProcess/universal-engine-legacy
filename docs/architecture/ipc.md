@@ -1,6 +1,6 @@
 # Local IPC and protocol specification
 
-**Accepted architecture** · v0.1.0 implementation planned
+**Accepted architecture** · [Isolated hello](#isolated-hello) implemented · daemon integration planned
 
 [ADR 0006](../decisions/0006-local-ipc-and-protocol.md) records the decision. The
 [security architecture](../security/architecture.md#identity-and-transport) defines trust and
@@ -86,7 +86,7 @@ connections, denied operations, and excluded message features. Verify that rejec
 unauthorized business effects and that notification rejection produces no JSON-RPC response.
 Add fuzzing progressively at parser and protocol boundaries.
 
-The [detailed design backlog](overview.md#open-design-questions) retains endpoint names and discovery,
+The [detailed design backlog](overview.md#open-design-questions) retains production endpoint names and discovery,
 peer verification, ownership and impersonation defenses, prefix width and byte order, numeric limits,
 RPC methods and schemas, the compatibility handshake, JSON library and integer representations,
 exact wire error mapping, connection closure behavior, request correlation details, shutdown
@@ -102,3 +102,58 @@ responses. Refresh, transfer, exposure, framing limits and public reply contract
 A [portable publication](../security/authorization.md#publication-and-errors) admits a
 synchronous C++ return only. Revalidate separately at actual transport publication, including
 for partial data, metadata and errors. A refusal cannot establish whether an effect ran.
+
+## Isolated hello
+
+M2.1 exposes [Universal::IPC](../../include/universal/ipc.hpp) only when UNIVERSAL_IPC is ON.
+It has no Core, Security, Audit or daemon link. No CLI command or protected method is available.
+Use a trusted host and an ordinary local account. Choose a fresh instance of 1–32 lowercase
+ASCII letters or digits. Call `serve` once and start `hello` from another process after the
+ready callback. Each call accepts a steady deadline and optional stop token.
+
+**Runnable check** from the repository root with C++23, Ninja, Python 3, CMake and the
+manifest baseline of vcpkg. Use an x64 MSVC developer shell or Linux x64 with trusted procfs,
+initial user namespace and SO_PEERPIDFD support (Linux 6.5+ with matching headers).
+Set VCPKG_ROOT to the bootstrapped checkout. In PowerShell replace `$VCPKG_ROOT` with
+`$env:VCPKG_ROOT`.
+
+```sh
+cmake --preset debug -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build --preset debug --target ipc_probe ipc_protocol
+ctest --preset debug -R "^ipc_" --no-tests=error -V
+```
+
+Expect two passes and the native success message. An elevated Windows test job checks only
+startup refusal and the in-memory protocol. On refusal check the [process profile](platforms.md#experimental-process-profiles),
+kernel and endpoint ownership. Never relax permissions or retry automatically. On Linux a
+crash can leave a stale directory. Verify ownership and absence of live users before manual
+cleanup. Existing names always block server creation.
+
+The client verifies the endpoint before sending. The server admits one connection and one
+frame. Both sides check native evidence before parsing. On Windows the server reads the
+four-byte header before inspecting the last writer. Each frame starts with an unsigned
+big-endian byte count from 1 through 65536. The following **snippets** show the UTF-8 payloads
+in order.
+
+```json
+{"jsonrpc":"2.0","id":"1","method":"engine.hello","params":{"version":1}}
+```
+
+```json
+{"jsonrpc":"2.0","id":"1","result":{"version":1}}
+```
+
+IDs use the instance character and length limits independently. Require exactly these fields,
+a matching ID and integer version 1. The pinned yyjson 0.12.0 reader handles strict UTF-8
+JSON without a new dependency. Check full consumption, decoded lengths, required names,
+types and object sizes, including duplicates. The fixed reply interpolates only the validated
+ID. Close silently on invalid input, unsupported calls, batches, notifications or failed
+checks. There is no wire diagnostic or retry. Client closure follows receipt. Extra frames
+are never dispatched. Reusable sessions remain future work.
+
+One absolute budget of at most five seconds covers accept, request, response and waiting
+for client closure. Waits sample cancellation within 20 ms absent scheduling delays.
+Use nonblocking socket I/O or overlapped pipe I/O. Cancel pending Windows operations and
+drain completion before freeing buffers. OS calls, cancellation drainage and trusted
+callbacks have no hard real-time bound. A timeout cannot retract bytes already sent.
+See [trust limits](../security/threat-model.md#isolated-ipc) and [checks](../evidence/README.md#ipc-checks).

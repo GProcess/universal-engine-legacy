@@ -1,6 +1,14 @@
 {
   "version": 1,
   "nodes": [
+    {"id":"ipc-local","kind":"evidence","title":"Isolated IPC checks","target":"docs/evidence/README.md#ipc-checks","scope":"Windows and Fedora WSL2 Debug hello only","provenance":"Working tree based on f32d8a5f2b7d46cd8f1868768f6c0353c1c02e3a","related_to":["DOC001-G1","DOC001-C2","AGENTS","capabilities","DD006-B2","DD006-B5","DD006-B6","DD006-B9","DD006-H8","DD006-H12"]},
+    {"id":"ipc_native","kind":"test","title":"Native subprocess checks","target":"tests/ipc/native.py","evidence":["ipc-local"]},
+    {"id":"ipc_protocol","kind":"test","title":"Reply validation","target":"tests/ipc/protocol.cpp","evidence":["ipc-local"]},
+    {"id":"ipc-api","kind":"source","title":"One-shot hello","target":"include/universal/ipc.hpp","related_to":["ipc","ADR0006"],"verified_by":["ipc_native"]},
+    {"id":"ipc-wire","kind":"source","title":"Bounded JSON-RPC","target":"src/ipc/protocol.cpp","related_to":["ipc-api"],"verified_by":["ipc_protocol","ipc_native"]},
+    {"id":"ipc-win","kind":"source","title":"Named Pipes","target":"src/ipc/windows.cpp","related_to":["ipc-wire","native-profile"],"verified_by":["ipc_native"]},
+    {"id":"ipc-linux","kind":"source","title":"Unix sockets","target":"src/ipc/linux.cpp","related_to":["ipc-wire","native-profile"],"verified_by":["ipc_native"]},
+    {"id":"native-profile","kind":"source","title":"Shared admission checks","target":"src/native_profile.hpp","related_to":["profile.cpp"],"verified_by":["ipc_native"]},
     {"id":"foreground-local","kind":"evidence","title":"Foreground checks","target":"docs/evidence/README.md#foreground-checks","scope":"Windows and Fedora WSL2 experimental lifecycle and simulated grants","provenance":"Working tree based on 67f31cb6a935b44d35c557152be89f308067bbfd","related_to":["AGENTS","CONTRIBUTING","DOC001-H1","DOC001-G3"]},
     {"id":"foreground-probe","kind":"test","title":"Linux foreground process","target":"tests/audit/foreground.py","evidence":["foreground-local"]},
     {"id":"daemon.cpp","kind":"source","title":"Foreground driver","target":"apps/cli/daemon.cpp","implements":["task-013.4"],"verified_by":["foreground-probe","runtime_deadline"]},
