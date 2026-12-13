@@ -1,6 +1,12 @@
 # Initial threat model
 
-The bootstrap exposes local CLI help and version commands. PR #6 integrated the native C++ System
+The [local CLI](../guides/start.md#try-the-cli) accepts one explicit read-only diagnostic
+alongside help and version. The invoking user requests all five sections with current process
+permissions. The CLI escapes external text and prints only portable error names on read failure.
+Protect console output and redirects, including the hostname. There is no elevation, caller
+identity assertion, dispatch, IPC or fallback after denial. Daemon authorization stays separate.
+
+PR #6 integrated the native C++ System
 Provider. PR #7 integrated a local lifecycle library for trusted C++ callers.
 The daemon, IPC, extension loading, network listeners, and credential storage are planned.
 This model guides the design of those subsystems and must

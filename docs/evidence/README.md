@@ -329,3 +329,62 @@ on `-Werror=mismatched-new-delete`. Three matrix jobs were canceled, including U
 Debug despite 24 printed passes. Documentation passed 33 tests. Exclude this run.
 [R1 and R2](policy.md#review-follow-up) separated allocation replacements and fixed
 absent aggregate visibility. See [local enforcement](enforcement.md) separately.
+
+## Push 43
+
+The owner supplied the [PR #12](https://github.com/GProcess/universal-engine/pull/12)
+integrated results for [CI #43](https://github.com/GProcess/universal-engine/actions/runs/49134921886).
+The [ledger](ci.json) pins this cohort separately at the confirmed Git base
+`3018c6a3e0b0e49188625512a4774c4dbdb4a3ee`. No logs were refetched.
+
+| Job | ID | Passes | Seconds |
+| --- | --- | --- | --- |
+| Windows Debug | 151146356804 | 26/26 | 3.23 |
+| Windows Release | 151146357098 | 26/26 | 2.31 |
+| Ubuntu Debug | 151146357031 | 26/26 | 0.50 |
+| Ubuntu Release | 151146357078 | 26/26 | 0.44 |
+| Documentation | 151146356963 | 35/35 Python | 0.218 unittest |
+
+The four jobs total 104 CTest executions including repeats. Documentation reported 55 documents,
+2,687 links, 546 nodes, zero errors and two warnings. This qualifies [013.2](enforcement.md)
+for controlled portable reads only. The local review limits remain, including no proof of race
+freedom, native identity, audit, production controls, IPC or release readiness.
+
+## M0 local checks
+
+Working tree on the push #43 revision, 13 December 2026, version 0.0.1. Affected paths
+connect M0, system.info.read, DD002 and DD003 to CLI users and maintainers. The separate
+task-013.2 reconciliation above leaves the 314 decision records and historical ADRs intact.
+Reviewed the capability-atlas and subsystems updates against ADR 0010. They add future
+opportunities only, with no change to Core, supported capabilities or release scope.
+
+Ran the [preset and CLI steps](../guides/start.md) on Windows x64 build 26300 (MSVC 19.51,
+CMake 4.3.1) and Fedora 44 x64 WSL2 (GCC 16.2.1, CMake 4.3.0), Ninja 1.13.2.
+Each passed 28/28 Debug and 28/28 Release. Repeated the separate Debug OFF steps with
+`UNIVERSAL_SYSTEM_NATIVE=OFF` (25/25), `UNIVERSAL_SECURITY=OFF` alone (23/23) and
+both OFF (20/20) per platform. Fedora used a hash-checked Linux copy. After temporary
+storage expired, rebuilt Release in persistent storage and repeated 28/28 before timing.
+
+Both real runs returned complete reports (0). Native OFF returned unsupported (1) with
+help and version intact. Invalid arguments returned 2. Deterministic fixtures covered
+optional absence, partial success (3), total failure, diagnostic filtering and text escaping.
+Fedora output redirected to `/dev/full` failed with 1. Windows Debug and Release also
+returned 1 with the read end of the output pipe closed. No forced native section denial.
+
+| Release executable | Bytes | Min / median / max wall time (ms) |
+| --- | --- | --- |
+| Windows universal.exe | 52,736 | 10.296 / 11.682 / 13.693 |
+| Fedora universal | 229,216 | 0.988 / 1.039 / 1.517 |
+
+Measured executable files alone using default Release flags and Core plus SystemNative.
+After one warm-up, timed 30 sequential successful `local system info` launches per OS
+using Python 3.14 `perf_counter_ns` around `subprocess.run` with both streams captured.
+Includes startup, reads, pipes and exit within each environment. These are single-machine
+observations (12 logical processors), with uncontrolled load, cache and power state.
+WSL startup, installation footprint and daemon performance are outside these measurements.
+
+[DOC001 checks](../../CONTRIBUTING.md#documentation) passed locally with 35 Python tests,
+55 documents, 2,710 links, 553 nodes and zero errors. Reviewed new files, diff whitespace,
+trace links and source text for both changed diagrams. The two warnings concern visual review
+of 16 diagrams and unavailable historical vote dates and raw series. Rendering, assistive
+technology, independent review and M0 hosted and integrated CI remain pending.

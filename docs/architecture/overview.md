@@ -2,7 +2,8 @@
 
 The engine will expose typed contracts for capabilities across domains. Providers supply
 domain-specific behavior behind explicit boundaries, keeping the portable C++23 core small.
-The current bootstrap provides a version API and a CLI with help and version commands. PR #5
+The CLI provides help, version and a standalone [system diagnostic](../guides/start.md#try-the-cli).
+It calls the optional native factory directly for this command only. PR #5
 integrated the portable System Provider contract. PR #6 integrated native system reads.
 PR #7 integrated [DD004](runtime.md#lifecycle-and-ownership).
 `Universal::Runtime` links to Core and portable threading independently of the native provider.

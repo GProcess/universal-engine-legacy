@@ -570,6 +570,7 @@ class Audit:
             9: "f665ea501b3114197bf51b54314036d5b485683f1521772472f98fbc221bf062",
             10: "1909be55060df98c42ca11e9521ea03e3d557048c70bf59fa1a0893ece93a40a",
             11: "ffde21c7ddd4c748630ec95f7449ac9cbbfed680c03a66d3fb04835627c075aa",
+            12: "d63c2a97571fa11d39ea3eef1fd18eae864c031a375dd8a7d653d24fc5547370",
         }
         ids = set()
         for pr, pin in pins.items():

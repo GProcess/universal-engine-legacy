@@ -8,7 +8,9 @@ The engine aims to support an open-ended range of computing domains, software, d
 and capabilities. It will add native capabilities and integrate existing software, services, and
 hardware where they meet the need, within platform, permission, licensing, and hardware limits.
 
-The bootstrap provides a library version API and a CLI with help and version commands. The portable
+Run `universal local system info` on Windows or Linux x64 to inspect the current environment,
+including its hostname. See the [CLI guide](docs/guides/start.md#try-the-cli) for exit codes
+and optional fields. The portable
 [`Error` and `Result<T>` contracts](docs/architecture/core-contracts.md#portable-c-contract) are
 integrated through PR #4. PR #5 integrated the portable
 [System Provider contract](docs/architecture/system-provider.md). PR #6 integrated native C++ reads
@@ -31,11 +33,13 @@ cmake --build --preset debug
 ctest --preset debug --output-on-failure
 ```
 
-Run `build/debug/universal --version` (on Windows, `build/debug/universal.exe --version`). Use the
+Run `build/debug/universal local system info` (Windows PowerShell users can run
+`.\build\debug\universal.exe local system info`). Use the
 `release` preset for an optimized build. The build needs no third-party dependencies or vcpkg
 toolchain. Link hosts to `Universal::Runtime` for lifecycle support. It uses standard threading
 and works with `UNIVERSAL_SYSTEM_NATIVE=OFF`. Link `Universal::Registry` for generic dispatch and
-`Universal::SystemRegistry` for the portable System Provider adapter. The CLI still links only to Core.
+`Universal::SystemRegistry` for the portable System Provider adapter. The CLI uses Core and, when enabled,
+SystemNative.
 On compatible targets, the presets build `Universal::SystemNative` and its tests by
 default. See [native build and usage](docs/architecture/system-provider.md#native-build-and-usage)
 for the C++ factory and build modes, and the [contribution guide](CONTRIBUTING.md) for checks.

@@ -44,7 +44,7 @@ add_library(Universal::SystemRegistry ALIAS universal_system_registry)
 target_link_libraries(universal_system_registry PUBLIC Universal::Registry)
 universal_warnings(universal_system_registry)
 
-add_executable(universal apps/cli/main.cpp)
+add_executable(universal apps/cli/main.cpp apps/cli/system_info.cpp)
 target_link_libraries(universal PRIVATE Universal::Core)
 universal_warnings(universal)
 
@@ -88,6 +88,8 @@ if(universal_has_system_native)
         target_compile_definitions(universal_system_native PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     endif()
     universal_warnings(universal_system_native)
+    target_link_libraries(universal PRIVATE Universal::SystemNative)
+    target_compile_definitions(universal PRIVATE UNIVERSAL_HAS_SYSTEM_NATIVE)
 endif()
 
 if(BUILD_TESTING)
@@ -97,8 +99,16 @@ if(BUILD_TESTING)
     add_test(NAME core COMMAND universal_tests)
     add_test(NAME cli_version COMMAND universal --version)
     set_tests_properties(cli_version PROPERTIES PASS_REGULAR_EXPRESSION "Universal Engine 0\\.0\\.1")
-    add_test(NAME cli_invalid COMMAND universal --invalid)
-    set_tests_properties(cli_invalid PROPERTIES WILL_FAIL TRUE)
+    add_test(NAME cli_invalid COMMAND "${CMAKE_COMMAND}" "-DCLI=$<TARGET_FILE:universal>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_cli_invalid.cmake")
+    add_test(NAME cli_local_system COMMAND "${CMAKE_COMMAND}" "-DCLI=$<TARGET_FILE:universal>"
+        "-DNATIVE=${universal_has_system_native}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_cli_system.cmake")
+    add_executable(universal_cli_tests tests/cli_test.cpp apps/cli/system_info.cpp)
+    target_include_directories(universal_cli_tests PRIVATE apps/cli)
+    target_link_libraries(universal_cli_tests PRIVATE Universal::Core)
+    universal_warnings(universal_cli_tests)
+    add_test(NAME cli_output COMMAND universal_cli_tests)
     add_test(NAME cli_help
         COMMAND "${CMAKE_COMMAND}" "-DCLI=$<TARGET_FILE:universal>" -DCLI_ARGUMENT=--help
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_cli_usage.cmake")

@@ -59,6 +59,7 @@ them on actual target environments where possible.
 | Feature | Windows x64 | Linux x64 |
 | --- | --- | --- |
 | Bootstrap CLI and version API | Verified in Debug and Release CI | Verified in Debug and Release Ubuntu CI |
+| [Local System CLI](../evidence/README.md#m0-local-checks) | Local MSVC Debug and Release | Local GCC Debug and Release on Fedora 44 WSL2 |
 | Native C++ System Provider | Local Debug and Release, Windows x64 with MSVC | Local Debug and Release, Fedora 44 WSL x64 with GCC |
 | [DD004 lifecycle](runtime.md#lifecycle-and-ownership) | Local MSVC x64 Debug and Release | Local GCC x64 Debug and Release on Fedora WSL |
 | Foreground daemon and configuration | Planned for v0.1.0 | Planned for v0.1.0 |
