@@ -45,7 +45,8 @@ std::string_view validate(yyjson_val* root, bool server) {
         return {};
     auto* body = yyjson_obj_get(root, server ? "params" : "result");
     auto* version = yyjson_obj_get(body, "version");
-    if (yyjson_obj_size(body) != 1 || !yyjson_is_uint(version) || yyjson_get_uint(version) != 1)
+    if (yyjson_obj_size(body) != 1 || !yyjson_is_raw(version) ||
+        std::string_view(yyjson_get_raw(version), yyjson_get_len(version)) != "1")
         return {};
     return id;
 }
@@ -82,7 +83,7 @@ Status exchange(Channel& channel, bool server) {
     if (!channel.verified())
         return std::unexpected(Error::denied);
     std::unique_ptr<yyjson_doc, decltype(&yyjson_doc_free)> doc(
-        yyjson_read(payload.data(), size, YYJSON_READ_NOFLAG), yyjson_doc_free);
+        yyjson_read(payload.data(), size, YYJSON_READ_NUMBER_AS_RAW), yyjson_doc_free);
     if (!doc || yyjson_doc_get_read_size(doc.get()) != size)
         return std::unexpected(Error::protocol);
     auto id = validate(yyjson_doc_get_root(doc.get()), server);

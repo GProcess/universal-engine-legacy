@@ -51,4 +51,16 @@ int main() {
     if (exchange(notification, true) != std::unexpected(Error::protocol) ||
         !notification.output.empty())
         return 4;
+    for (auto token : {"0", "-1", "10", "01", "1.0", "1e0", "1E+0", "1.00000000000000001",
+                       "18446744073709551616", "1e999999", R"("1")"}) {
+        Fixture request(std::string(
+            R"({"jsonrpc":"2.0","id":"1","method":"engine.hello","params":{"version":)") +
+            token + "}}");
+        if (exchange(request, true) != std::unexpected(Error::protocol) || !request.output.empty())
+            return 5;
+        Fixture reply(std::string(R"({"jsonrpc":"2.0","id":"1","result":{"version":)") +
+                      token + "}}");
+        if (exchange(reply, false) != std::unexpected(Error::protocol))
+            return 6;
+    }
 }
