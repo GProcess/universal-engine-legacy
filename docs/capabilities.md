@@ -4,8 +4,12 @@
 
 | Capability | Status | Available interface | CTest coverage |
 | --- | --- | --- | --- |
+| Inspect the current system | Implemented with SystemNative | [`universal local system info`](guides/start.md#try-the-cli) | `cli_local_system`, `cli_output`, `cli_invalid` |
 | Display usage | Implemented | CLI `--help` or invocation without arguments | `cli_help`, `cli_no_args` |
 | Report the engine version | Implemented | CLI `--version` and C++ `universal::version()` | `cli_version`, `core` |
+
+[M0 checks](evidence/README.md#m0-local-checks) cover Windows x64 and Fedora 44 x64 under WSL2.
+Only the aggregate is exposed through this standalone command.
 
 PR #7 integrated the [DD004 lifecycle](architecture/runtime.md#lifecycle-and-ownership)
 in Task 011. Trusted C++ hosts can drive their own components through
@@ -23,9 +27,9 @@ for planned targets and current verification scope.
 The optional [Security library](security/authorization.md#portable-policy-contract) adds
 structural identity values and a controlled policy implementation for the six reads.
 `security_identity`, `security_policy` and `security_allocation` use simulated evidence.
-[PR #11](evidence/README.md#push-40) integrated this policy. Local
-[coordinated admission](evidence/enforcement.md) adds security_enforcement and
-security_integrity for controlled reads. No new callable capability is registered.
+[PR #11](evidence/README.md#push-40) integrated this policy. [PR #12](evidence/README.md#push-43) qualified
+[coordinated admission](evidence/enforcement.md) for controlled portable reads through
+`security_enforcement` and `security_integrity`. No new callable capability is registered.
 
 ## Planned foundation capabilities
 
@@ -37,7 +41,7 @@ and [native verification scope](architecture/system-provider.md#verification-sco
 [in-process discovery and dispatch](architecture/registry.md).
 All six contracts are version 0.1.0. The optional lazy `system.native/default` requires
 explicit host authorization for each requested read and every aggregate member. Reads run
-with process privileges and can reveal host details. IPC and CLI access remain planned. The two
+with process privileges and can reveal host details. Daemon IPC and its CLI client remain planned. The two
 Runtime identifiers are [approved](design/DD006.md#dd006-g7). Production identity, policy,
 persistent audit and controls remain planned, unverified and unavailable.
 
@@ -48,7 +52,7 @@ persistent audit and controls remain planned, unverified and unavailable.
 | `system.memory.read` | Read total and available physical memory | System Provider | Native PR #6, registry PR #8 |
 | `system.uptime.read` | Read system uptime | System Provider | Native PR #6, registry PR #8 |
 | `system.hostname.read` | Read the hostname | System Provider | Native PR #6, registry PR #8 |
-| `system.info.read` | Read aggregated system information | System Provider | Native PR #6, registry PR #8 |
+| `system.info.read` | Read aggregated system information | System Provider | Native PR #6, registry PR #8, standalone CLI M0 |
 | `runtime.logging.level.set` | Temporarily change the logging level | Runtime | Planned |
 | `runtime.shutdown` | Request graceful daemon shutdown | Runtime | Planned |
 

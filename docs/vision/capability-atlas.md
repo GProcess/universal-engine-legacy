@@ -12,7 +12,8 @@ for registry semantics.
 
 Every row is exploratory. The entries describe possible work and carry no release or support
 commitment. The [System Provider entries](../capabilities.md#planned-foundation-capabilities)
-are tracked separately as planned contracts.
+track implementation and verification separately. All game, language and virtualization
+proposals below would remain optional and independent of the minimal Core.
 
 | Domain family | Illustrative opportunity or approach | Constraints to investigate |
 | --- | --- | --- |
@@ -21,14 +22,17 @@ are tracked separately as planned contracts.
 | Storage, filesystems, backup, and synchronization | Filesystem adapters or integrations with existing backup tools | Data loss risk, locking, consistency, retention |
 | Data management, databases, and knowledge systems | Connectors for import, query, metadata, or indexing | Schema mapping, freshness, privacy, portability |
 | Networking and telecommunications | Visibility through native or provider APIs | Network permissions, topology, protocol differences |
-| Development tools, languages, and compilers | Tool adapters for builds, tests, and diagnostics | Toolchain versions, isolation, reproducibility |
+| [Programming languages and development tools](subsystems.md#programming-and-execution) | General-purpose compiled language, compiler toolchain, assembler, debugger, visual node programming and existing build tools | Reproducible builds, source mapping, target compatibility |
+| Language VM | Run language bytecode with explicit access to engine capabilities | Program isolation, permissions, memory and execution budgets |
 | Infrastructure, cloud, and orchestration | Connect to deployment or service APIs | Credentials, quotas, offline boundaries, effects |
-| Virtualization, containers, and emulation | Adapter-based inventory and lifecycle operations | Host support, isolation limits, resource budgets |
+| System virtualization and containers | Manage guest operating systems and container workloads through host adapters | Hardware support, isolation boundaries, resource budgets |
+| Hardware emulation | Model processors, memory and devices for development and testing | Timing fidelity, device coverage, firmware licensing |
 | Security, identity, privacy, and integrity | Integrate authorized identity or artifact verification services | Trust roots, consent, data minimization |
 | Artificial intelligence | Optional model and planning adapters | Deterministic validation, permissions, data exposure |
 | Automation and workflows | Inspectable plans and resumable operations | Idempotency, cancellation, compensation limits |
 | Media, creative tools, audio, video, and graphics | Integrate metadata readers or existing production tools | Codec licensing, large payloads, acceleration support |
-| Gaming and game development | Connect to authorized build or project tooling | Platform rules, licenses, boundaries of access |
+| [Gaming and game development](subsystems.md#gaming-and-game-development) | Full game engine with graphics, animation, physics, audio, input, multiplayer, scene editing and asset pipelines | Frame budgets, accessibility, network latency, platform rules and licenses |
+| Game integrity and advanced anti-cheat | Privacy-preserving protection through server-side validation and scoped game content checks | False positives, player consent, data retention and appeals |
 | Productivity and collaboration | Integrate approved document or collaboration services | Access scope, data policies, provider limits |
 | IoT, robotics, embedded, and physical systems | Device discovery or controlled integration through native gateways | Timing, safety constraints, stop mechanisms |
 | Science, mathematics, engineering, and simulation | Adapters for specialist computation or simulation tools | Units, numeric fidelity, reproducibility, licensing |

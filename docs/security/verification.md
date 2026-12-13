@@ -1,7 +1,12 @@
 # Security implementation gates
 
 [DD006 H1](../design/DD006.md#dd006-h1) requires owner resolution before each affected
-implementation. The remaining recommendations below are open. Use the [sequence](../../ROADMAP.md#security-sequence)
+implementation. The table below records the original recommendations and alternatives.
+Task 013.3 is suspended. The owner reserved 24 approved decisions and their alternatives
+for resumption. The source questionnaires are absent from this checkout. The table cannot
+establish their contents. Consult the originals when work resumes.
+
+Use the [sequence](../../ROADMAP.md#security-sequence)
 and [invariants](../design/DD006.md#invariants) together. Short IDs refer to DD006.
 
 The owner accepted [013.1 A1–A10 and B1–B8](../design/013.1.md) for portable values,
@@ -13,7 +18,8 @@ The [013.2 decisions](../design/013.2.md) resolve the portable mechanism for D1�
 H2–H4 and the applicable parts of H9–H11. [Local checks](../evidence/enforcement.md)
 address H13–H18 only for simulated reads. OBS-01/02/05/06/07 have portable coverage.
 OBS-11/12 still need real control transitions and audit evidence. The proof seam grants
-no rights. Native, transport, storage and independent integration reviews remain open.
+no rights. [PR #12](../evidence/README.md#push-43) integrated and qualified the portable
+scope only. Native identity, transport, storage and production controls still need review.
 
 ## Decisions still required
 

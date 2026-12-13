@@ -90,7 +90,7 @@ class AggregateTests(unittest.TestCase):
 
     def test_summaries(self):
         self.assertEqual(self.issues(self.rows), ["history-gap"])
-        for pr in (9, 10, 11):
+        for pr in (9, 10, 11, 12):
             row = next(r for r in self.rows if r["pr"] == pr)
             rest = [r for r in self.rows if r is not row]
             self.assertIn("history", self.issues(rest))
@@ -100,10 +100,10 @@ class AggregateTests(unittest.TestCase):
 
     def test_repeated_job(self):
         for row in self.rows:
-            if row["pr"] not in (9, 10, 11):
+            if row["pr"] not in (9, 10, 11, 12):
                 continue
             for job in (row["documentation"], row["jobs"][0]):
-                extra = dict(self.rows[0], pr=12, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
+                extra = dict(self.rows[0], pr=13, jobs=[dict(self.rows[0]["jobs"][0], id=job["id"])])
                 self.assertIn("history", self.issues(self.rows + [extra]))
 
 

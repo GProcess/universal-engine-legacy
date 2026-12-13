@@ -2,54 +2,37 @@
 
 ## Current state and release milestone
 
-The repository bootstrap provides the build and test setup, library version API, CLI help and
-version commands, and foundation documentation. PR #4 integrated the portable error and result
-contracts and PR #5 integrated the portable [System Provider contract](docs/architecture/system-provider.md).
-PR #6 integrated Windows x64 and Linux x64 native C++ reads. PR #7 integrated the
-[portable runtime lifecycle](docs/architecture/runtime.md#lifecycle-and-ownership).
-The first usable release target is
-[Universal Engine v0.1.0](docs/releases/v0.1.0.md), targeting Windows x64 and Linux x64.
-[In-process provider activation and dispatch](docs/architecture/registry.md) were integrated through PR #8.
-The foreground daemon and runtime controls are planned.
+M0 delivers a [standalone system diagnostic](docs/guides/start.md#try-the-cli).
+The first release remains [v0.1.0](docs/releases/v0.1.0.md) on Windows x64 and Linux x64.
+The [completed foundations](#initial-work-items) include the portable contracts, native
+reads, runtime lifecycle and [in-process dispatch](docs/architecture/registry.md).
 
 ## Implementation phases
 
-1. **Foundation completion.** PR #3 completed Task 007.1, including the foundation documentation,
-   the initial [Capability Atlas](docs/vision/capability-atlas.md), and Task 007 review follow-up.
-2. **Core contracts.** PR #5 integrated the portable System Provider contract and shared tests.
-   PR #6 integrated the native implementation and platform verification from Task 010.
-3. **Runtime and security.** Follow the [security sequence](#security-sequence). Add local identity,
-   authorization policy, and security audit events. Deliver foreground operation and daemon shutdown.
-4. **Communication.** Define minimal transport contracts. Add Named Pipes and Unix Domain Sockets,
-   framing and resource limits, JSON serialization, the restricted JSON-RPC profile, protocol
-   compatibility verification, and IPC security tests.
-5. **Functional integration.** Expose authorized dispatch and discovery over IPC.
-   Add CLI commands and JSON output, runtime logging control, shutdown invocation, and configuration.
-6. **Release qualification.** Run end-to-end tests, fault injection, security review, and relevant
-   sanitizer and fuzzing validation. Record the performance baseline, verify portable packaging,
-   document usage and limits, and obtain owner approval for v0.1.0.
-
-**Planned milestone dependencies.** Foundation decisions guide the first slices. Core, runtime,
-and communication work converge in functional integration, which provides the engine qualified
-for release. This is logical sequencing. A vertical slice can cross phases as soon as its
-contracts and dependencies are ready.
+- **M0 · Local System CLI** — Read system information with the caller's permissions using
+  `universal local system info`. [Local verification](docs/evidence/README.md#m0-local-checks)
+  covers the standalone command.
+- **M1 · Secure Foreground Engine** — Follow the [security sequence](#security-sequence)
+  for identity, authorization, persistent audit and trusted host integration. Add foreground
+  operation, logging controls and shutdown.
+- **M2 · Local IPC** — Authenticate peers over Named Pipes and Unix Domain Sockets.
+  Qualify framing, limits, restricted JSON-RPC, compatibility and transport security.
+- **M3 · Functional Client** — Expose authorized discovery, system reads and runtime controls
+  through the daemon client. Add JSON output and configuration.
+- **M4 · Release 0.1.0** — Complete end-to-end testing, fault injection, security review,
+  sanitizer and fuzzing checks, performance baselines, portable packaging and documentation.
+  Require owner approval before release.
+- **M5+ · Continuous Expansion** — Expand general-purpose computing, execution,
+  integration and orchestration across domains and platforms. The [Capability Atlas](docs/vision/capability-atlas.md)
+  maps possibilities, the catalog records implementation status and the runtime registry
+  exposes the bindings visible to each caller.
 
 ```mermaid
 flowchart LR
-    accTitle: Target dependencies for the v0.1.0 milestone
-    accDescr: Foundation decisions guide contracts. Core, runtime, and communication work come together through vertical slices before release qualification.
-    foundation["1 Foundation completion"]
-    core["2 Core contracts"]
-    runtime["3 Runtime and security"]
-    communication["4 Communication"]
-    integration["5 Functional integration"]
-    qualification["6 Release qualification"]
-    foundation --> core
-    core --> runtime
-    core --> communication
-    runtime --> integration
-    communication --> integration
-    integration --> qualification
+    accTitle: Delivery sequence from local diagnostic to ongoing expansion
+    accDescr: The standalone CLI comes first. Secure foreground operation precedes local IPC and the functional client, followed by release qualification and expansion.
+    m0["M0 Local CLI"] --> m1["M1 Secure engine"] --> m2["M2 Local IPC"]
+    m2 --> m3["M3 Client"] --> m4["M4 Release 0.1.0"] --> more["M5+ Expansion"]
 ```
 
 ## Initial work items
@@ -79,9 +62,9 @@ requires [gate resolution](docs/security/verification.md) and separate authoriza
 | --- | --- | --- |
 | 013.0 | Specification, traceability, evidence and offline checks only | Integrated in [PR #10](docs/evidence/README.md#push-35) |
 | 013.1 | Portable identity, host association, restrictive grants and Authority adapter. Negative tests with simulated evidence only | Integrated via [PR #11, push #40](docs/evidence/README.md#push-40) |
-| 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | [Local implementation](docs/evidence/enforcement.md), owner review pending |
-| 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | After 013.0, coordinate proof with 013.2, planned |
+| 013.2 | Joint enforcement, wait lifetime, activation, aggregate and publication ordering. Deterministic races and critical review without client mutations | Integrated and qualified for controlled portable reads in [PR #12, push #43](docs/evidence/README.md#push-43) |
+| 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | Suspended for M0. Retain all 24 approved decisions and their alternatives for resumption with 013.2 proof coordination. |
 | 013.4 | Trusted host integration, native process profile, audited controls, safety stop and lifecycle tests | After 013.2 and 013.3, planned |
 
 Review sequentially. Foreground daemon readiness and handlers, authenticated native IPC,
-protocol, CLI, configuration and release qualification follow. No production exposure yet.
+protocol, daemon client, configuration and release qualification follow. No production exposure yet.

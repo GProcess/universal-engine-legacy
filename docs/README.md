@@ -1,7 +1,7 @@
 # Universal Engine documentation
 
 **Engine 0.0.1 · source checkout**. Start with the [first build](guides/start.md).
-The CLI prints help and version. Trusted C++ applications can also run components and
+The CLI prints [local system information](guides/start.md#try-the-cli), help and version. Trusted C++ applications can also run components and
 authorize provider calls. No release is maintained. [v0.1.0](releases/v0.1.0.md) describes
 a future foreground product. [Terms and version numbers](glossary.md) explain the distinction.
 
@@ -52,4 +52,4 @@ For the [integrated policy](evidence/README.md#push-40) follow the [18 technical
 predates these tests.
 
 Review the [17 coordination decisions](design/013.2.md), [lock order](security/authorization.md#coordinated-admission)
-and [local evidence](evidence/enforcement.md) before integrating the controlled read path.
+and [local evidence](evidence/enforcement.md) alongside [PR #12 CI](evidence/README.md#push-43).

@@ -111,10 +111,12 @@ aggregates with a distinct Python job.
 
 The independent [013.1 cycle](../design/013.1.md) adds A10/B8 to the 279 prior
 decisions. Use `--lookup 013.1-A1`, `--lookup 013.1-B8` or `--lookup security_allocation`
-for both directions. See [push #40](../evidence/README.md#push-40). PRs #9–11 have separate
+for both directions. See [push #40](../evidence/README.md#push-40). PRs #9–12 have separate
 sorted-key summary digests, task revision checks and globally unique job IDs. Aggregate
 rows carry no invented per-test timings.
 
 The [013.2 register](../design/013.2.md) adds A10/B7. Follow either endpoint with
 `--lookup 013.2-A1` or `--lookup 013.2-B7`, then reverse from `security_enforcement`.
+[Push #43](../evidence/README.md#push-43) covers the portable scope. Trace the standalone
+command with `--lookup M0`, `--lookup cli_output` and `--lookup m0-local`.
 See [DD006 provenance](../design/DD006.md) before interpreting historical alternatives.

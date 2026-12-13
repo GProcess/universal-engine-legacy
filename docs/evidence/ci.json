@@ -190,5 +190,53 @@
       "errors": 0,
       "warnings": 2
     }
+  },
+  {
+    "task": "013.2",
+    "pr": 12,
+    "run": 49134921886,
+    "number": 43,
+    "sha": "3018c6a3e0b0e49188625512a4774c4dbdb4a3ee",
+    "source": "Owner-supplied PR #12 integrated CI evidence",
+    "jobs": [
+      {
+        "id": 151146356804,
+        "os": "windows-latest",
+        "preset": "debug",
+        "passed": 26,
+        "seconds": 3.23
+      },
+      {
+        "id": 151146357098,
+        "os": "windows-latest",
+        "preset": "release",
+        "passed": 26,
+        "seconds": 2.31
+      },
+      {
+        "id": 151146357031,
+        "os": "ubuntu-latest",
+        "preset": "debug",
+        "passed": 26,
+        "seconds": 0.5
+      },
+      {
+        "id": 151146357078,
+        "os": "ubuntu-latest",
+        "preset": "release",
+        "passed": 26,
+        "seconds": 0.44
+      }
+    ],
+    "documentation": {
+      "id": 151146356963,
+      "python_passed": 35,
+      "unittest_seconds": 0.218,
+      "documents": 55,
+      "links": 2687,
+      "nodes": 546,
+      "errors": 0,
+      "warnings": 2
+    }
   }
 ]

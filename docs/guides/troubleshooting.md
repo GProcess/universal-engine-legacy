@@ -23,8 +23,11 @@ sanitized failure evidence before changing anything. Start with the [build tutor
 
 ## Invocation or shutdown failure
 
-- **CLI returns 2.** Check [usage](start.md#try-the-cli). Try one supported flag and expect
-  exit 0. Provider calls need a trusted C++ host.
+- **Local system report fails or returns 3.** Check native build mode and read access as above.
+  Exit 1 signals failure. Exit 3 preserves successful sections. Missing optional fields alone
+  leave the report complete. Redact identifying output before sharing.
+- **CLI returns 2.** Check [usage](start.md#try-the-cli). Use the exact words `local system info`
+  or a single supported flag.
 - **Denied or ambiguous.** Check the host's caller binding and member permissions against
   [visibility](../architecture/registry.md#visibility-and-authorization). Select the intended
   exact pair within authorized scope. Verify with the [controlled host](host.md).

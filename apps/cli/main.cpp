@@ -1,16 +1,47 @@
 #include <universal/version.hpp>
 
+#include "system_info.hpp"
+
+#ifdef UNIVERSAL_HAS_SYSTEM_NATIVE
+#include <universal/native_system_provider.hpp>
+#endif
+
 #include <iostream>
 #include <string_view>
 
+namespace {
+
+universal::Result<universal::SystemInfo> read_local_info() {
+#ifdef UNIVERSAL_HAS_SYSTEM_NATIVE
+    auto provider = universal::make_native_system_provider();
+    if (!provider) {
+        return std::unexpected(provider.error());
+    }
+    return (*provider)->read_info();
+#else
+    return std::unexpected(universal::Error{universal::ErrorCode::unsupported});
+#endif
+}
+
+} // namespace
+
 int main(int argc, char* argv[]) {
     if (argc == 1 || (argc == 2 && std::string_view{argv[1]} == "--help")) {
-        std::cout << "Usage: universal [--help | --version]\n";
+        std::cout << "Usage: universal [--help | --version | local system info]\n";
         return 0;
     }
     if (argc == 2 && std::string_view{argv[1]} == "--version") {
         std::cout << "Universal Engine " << universal::version() << '\n';
         return 0;
+    }
+    if (argc == 4 && std::string_view{argv[1]} == "local" &&
+        std::string_view{argv[2]} == "system" && std::string_view{argv[3]} == "info") {
+        try {
+            return universal::cli::print_system_info(read_local_info(), std::cout, std::cerr);
+        } catch (...) {
+            std::cerr << "Local system information failed.\n";
+            return 1;
+        }
     }
     std::cerr << "Invalid arguments. Use --help.\n";
     return 2;

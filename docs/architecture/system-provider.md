@@ -70,14 +70,16 @@ universal::Result<universal::SystemInfo> sample_system() {
 | `OFF` | Omits the component and its tests. Core, Runtime, CLI, and portable tests remain available. |
 
 CMake rejects other values. `Universal::SystemNative` links publicly to `Universal::Core`.
-The CLI links to Core alone. The Windows and Linux API details stay inside the component.
+The CLI links to Core and adds SystemNative when enabled. The Windows and Linux API details
+stay inside the component.
 
 ```mermaid
 flowchart LR
     accTitle: Native System Provider build dependencies
-    accDescr: A C++ caller links to SystemNative, which links to Core. CMake selects the Windows or Linux implementation. The CLI links directly to Core.
+    accDescr: A C++ caller links to SystemNative, which links to Core. CMake selects the Windows or Linux implementation. The CLI always links to Core and optionally to SystemNative.
     caller["Trusted C++ caller"] --> native["SystemNative"]
     cli["CLI"] --> core["Core"]
+    cli -.->|When enabled| native
     native --> core
     platform["CMake target check"] -->|Selects Windows or Linux source| native
 ```

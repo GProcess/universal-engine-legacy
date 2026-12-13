@@ -15,6 +15,7 @@ what the first usable release needs. The relationships and examples here are ill
 | Security and Trust | Identity, authorization, privacy, integrity, and policy |
 | System Integration | Native platform capabilities, devices, and external adapters |
 | User Interfaces and Experience | Accessible interfaces and workflows across interaction models |
+| Gaming and Game Development | Game runtime, authoring tools, multiplayer and player protection |
 | Programming and Execution | Language, tooling, program isolation, virtual machines, and emulation |
 | Orchestration | Plans, reconciliation, recovery, workflows, and physical safety |
 | Artificial Intelligence | Optional assistance, analysis, planning, and controlled autonomy |
@@ -48,17 +49,32 @@ flowchart LR
     atlas -->|Informs design| integration
 ```
 
+## Gaming and game development
+
+Explore a full game engine as an optional subsystem independent of the minimal Core. A game
+developer could import assets, edit scenes, script gameplay, test multiplayer sessions and
+package a playable build. The runtime could coordinate input, 2D and 3D graphics, animation,
+physics and spatial audio while dedicated servers manage shared game state.
+
+Explore advanced anti-cheat and privacy-preserving integrity checks. Start with server-side
+validation of game rules. Limit any client checks to authorized game assets and code, avoid
+unrelated player data, and define retention limits and a way to challenge false positives.
+These [Atlas candidates](capability-atlas.md#initial-domain-map) carry no release commitment.
+
 ## Programming and execution
 
-Design a general-purpose language that can also use engine capabilities. Support textual and
-visual-node representations of the same language and aim for reversible conversion. Consider a
+Explore a general-purpose compiled language and compiler toolchain with optional access to
+engine capabilities. Aim for reversible conversion between text and visual node programming.
+A debugger could map breakpoints back to source lines or nodes. An assembler could support
+low-level development for selected processor targets. Consider a
 shared semantic model and intermediate representation as the language is designed. Plan native
 code and WebAssembly targets according to requirements. Consider virtual bytecode if justified.
 
-Plan a language virtual machine and future hardware or system emulation as distinct design
-problems. Combine established tools with project-specific components when justified. Compiler,
-assembler, debugger, visual editor, VM, emulator, and related tooling stay independent of the
-minimal engine. Compiled programs use common public interfaces and need explicit grants, suitable
+A language VM could execute bytecode. System virtualization could run guest operating systems
+on a host hypervisor. Hardware emulation could reproduce processor and device behavior for
+other architectures. Keep all execution and development tools independent of the minimal Core.
+Combine established tools with project-specific components when justified.
+Compiled programs use common public interfaces and need explicit grants, suitable
 isolation, and resource controls. Language grammar, instruction set, compiler framework, execution
 runtime, and emulator are open. LLVM, MLIR, and QEMU are illustrative research references.
 
