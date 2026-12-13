@@ -101,6 +101,14 @@ Exclude compromised firmware, hardware, kernels and privileged administrators fr
 confinement claims. Bound abuse without promising availability. Review [risks](../design/DD006.md#risk-crosswalk)
 and [storage faults](audit.md) before exposure.
 
+## Local journal boundary
+
+Trust the host for directory selection, clock eligibility and opaque identifier assignment.
+Treat stored bytes, namespace entries and recovered correlations as untrusted. The
+[bounded recovery procedure](audit.md#implementation-boundary) rejects unsafe metadata,
+ambiguous removal and unresolved attempts. Same-user alteration, a plausible false clock
+and power failure can defeat local assumptions. Never derive authority from stored data.
+
 ## Portable policy boundary
 
 The [local adapter](authorization.md#portable-policy-contract) confines simulated issuance

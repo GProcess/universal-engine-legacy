@@ -41,6 +41,7 @@ BOUNDS = {
     "DD006": (8, 11, 12, 12, 16, 16, 16, 18),
     "013.1": (10, 8),
     "013.2": (10, 7),
+    "013.3": (12, 12),
 }
 EXPECTED = {
     cycle: {f"{cycle}-{chr(65 + group)}{i}" for group, count in enumerate(bounds)
@@ -347,7 +348,7 @@ class Audit:
                     candidate = f"{base}-{suffix}"
                 anchors.add(candidate)
                 key = title.split()[0]
-                if heading[1] == "###" and re.fullmatch(r"(?:[A-Za-z]+\d+|013\.[12])-[A-Za-z]\d+", key):
+                if heading[1] == "###" and re.fullmatch(r"(?:[A-Za-z]+\d+|013\.[123])-[A-Za-z]\d+", key):
                     self.definitions[key].append((path, explicit, line))
             explicit = None
             visible = CODE.sub("code", raw)
@@ -571,6 +572,7 @@ class Audit:
             10: "1909be55060df98c42ca11e9521ea03e3d557048c70bf59fa1a0893ece93a40a",
             11: "ffde21c7ddd4c748630ec95f7449ac9cbbfed680c03a66d3fb04835627c075aa",
             12: "d63c2a97571fa11d39ea3eef1fd18eae864c031a375dd8a7d653d24fc5547370",
+            13: "387342128540c5aa828ff441a703c62a9d39845609c4f2e9e16298a408ebdf49",
         }
         ids = set()
         for pr, pin in pins.items():
@@ -582,7 +584,8 @@ class Audit:
                 return
             summary = summaries[0]
             task = summary["task"]
-            if self.nodes.get("task-" + task, {}).get("revision") != summary["sha"]:
+            key = task if task == "M0" else "task-" + task
+            if self.nodes.get(key, {}).get("revision") != summary["sha"]:
                 self.issue("revision", task)
         for row in runs:
             if row.get("pr") in pins:

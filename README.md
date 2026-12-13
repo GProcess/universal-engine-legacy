@@ -35,8 +35,8 @@ ctest --preset debug --output-on-failure
 
 Run `build/debug/universal local system info` (Windows PowerShell users can run
 `.\build\debug\universal.exe local system info`). Use the
-`release` preset for an optimized build. The build needs no third-party dependencies or vcpkg
-toolchain. Link hosts to `Universal::Runtime` for lifecycle support. It uses standard threading
+`release` preset for an optimized build. The default build needs no third-party dependencies or vcpkg
+toolchain. The opt-in [persistent Audit component](docs/security/audit.md#implementation-boundary) uses vcpkg. Link hosts to `Universal::Runtime` for lifecycle support. It uses standard threading
 and works with `UNIVERSAL_SYSTEM_NATIVE=OFF`. Link `Universal::Registry` for generic dispatch and
 `Universal::SystemRegistry` for the portable System Provider adapter. The CLI uses Core and, when enabled,
 SystemNative.

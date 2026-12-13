@@ -43,7 +43,9 @@ All six contracts are version 0.1.0. The optional lazy `system.native/default` r
 explicit host authorization for each requested read and every aggregate member. Reads run
 with process privileges and can reveal host details. Daemon IPC and its CLI client remain planned. The two
 Runtime identifiers are [approved](design/DD006.md#dd006-g7). Production identity, policy,
-persistent audit and controls remain planned, unverified and unavailable.
+daemon audit and controls remain unavailable. Optional [Audit](security/audit.md#implementation-boundary)
+implements twenty typed events and Linux ext4 storage. Local tests cover Fedora WSL2 and
+inert coordinated effects. Windows storage remains unavailable. No callable capability is added.
 
 | Identifier | Operation | Responsible component | Status |
 | --- | --- | --- | --- |

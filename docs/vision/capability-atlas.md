@@ -48,6 +48,12 @@ documentation during this phase.
 
 ## Native security candidates
 
+The universal computing vision includes optional self-protection, anti-tamper, anti-cheat,
+endpoint protection, exploit mitigation, cryptography and secure recovery. Potential layers
+include user-mode and kernel-mode components, privileged helpers, hypervisors and hardware
+trust. Each requires its own threat model, authorization, platform review and recovery path.
+These prospective domains remain independent of Core and confer no present protection.
+
 [Secure Interaction](../security/architecture.md#secure-interaction) includes future
 application-created protected desktops independent of UAC. The design review confirmed
 KeePass, while Norton remains unverified. Never imitate or enter the system secure

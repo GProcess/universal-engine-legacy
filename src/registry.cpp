@@ -516,6 +516,14 @@ Result<void> Registry::Visit::acquire_secured() {
     }
 }
 
+std::mutex& Registry::Visit::registry_mutex() const noexcept {
+    return data.mutex;
+}
+
+std::mutex& Registry::Visit::security_mutex() const noexcept {
+    return data.secured->mutex;
+}
+
 Result<void> Registry::Visit::commit(Instance& instance, bool factory) {
     std::lock_guard lock{data.mutex};
     std::lock_guard guard{data.secured->mutex};
@@ -525,7 +533,7 @@ Result<void> Registry::Visit::commit(Instance& instance, bool factory) {
     if (!entered || reserved != &instance || !exclusive || !instance.busy ||
         stage != Outcome::none || instance.state != (factory ? State::inactive : State::active))
         return fail(Code::internal_error);
-    // Future live proof validation belongs here. Only reviewed reads are admitted today.
+    // This dispatch admits reviewed reads only. Audited inert attempts use a separate visit.
     if (!data.owner.commit_action())
         return fail(Code::cancelled);
     stage = Outcome::committed;

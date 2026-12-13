@@ -2,9 +2,12 @@
 
 [DD006 H1](../design/DD006.md#dd006-h1) requires owner resolution before each affected
 implementation. The table below records the original recommendations and alternatives.
-Task 013.3 is suspended. The owner reserved 24 approved decisions and their alternatives
-for resumption. The source questionnaires are absent from this checkout. The table cannot
-establish their contents. Consult the originals when work resumes.
+The [24 owner summaries](../design/013.3.md) govern Task 013.3. The recommendations below
+are historical where resolved. Original alternatives remain with the owner. Review the
+[remaining audit gates](audit.md#implementation-boundary) before integration.
+The [event checks](../evidence/README.md#audit-event-verification) exercise C1–C6, the
+optional admission seam and Linux storage. Windows provisioning and crash persistence,
+bare-metal qualification and real control transitions remain outside that evidence.
 
 Use the [sequence](../../ROADMAP.md#security-sequence)
 and [invariants](../design/DD006.md#invariants) together. Short IDs refer to DD006.

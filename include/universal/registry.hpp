@@ -14,6 +14,10 @@
 
 namespace universal {
 
+namespace audit {
+class Coordinator;
+}
+
 namespace detail {
 struct CompositionReview;
 struct Admissions;
@@ -346,6 +350,7 @@ class Registry final : public RuntimeComponent {
 
   private:
     friend Result<std::unique_ptr<Registry>> make_registry(RegistryOptions);
+    friend class audit::Coordinator;
     friend struct detail::CompositionReview;
     static Result<std::unique_ptr<Registry>> secured(RegistryOptions, detail::Admissions*);
     struct Data;
@@ -370,6 +375,8 @@ class Registry final : public RuntimeComponent {
         Result<void> acquire();
         Result<void> acquire_secured();
         Result<void> commit(Instance&, bool factory);
+        std::mutex& registry_mutex() const noexcept;
+        std::mutex& security_mutex() const noexcept;
         Result<void> publish() noexcept;
 
         template <class F> auto finish(F prepare) {
