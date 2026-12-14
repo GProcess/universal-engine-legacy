@@ -123,14 +123,16 @@ exposure closed pending the [remaining gates](verification.md).
 
 ## Experimental foreground boundary
 
-Trust the launcher for the inherited directory, instance ID and native process environment.
+Trust the launcher for the native environment, selected instance and any audit directory.
 [Process checks](../architecture/platforms.md#experimental-process-profiles) restrict startup.
 Treat console events and signals as unattributed safety requests. Keep the receiver separate
 from storage. Explicit instance selection enables only the [local hello](../architecture/ipc.md#experimental-listener).
 Every connection starts with fresh native evidence. No configuration or protected control
 channel is available. A stalled client can occupy the single slot until timeout. Repeated
 local connections can still deny availability.
-Windows explicitly omits durable storage. Linux aborts on required storage failure. Never
+Without persistent storage there is no durable lifecycle history or proof for protected
+effects. Keep client operations requiring evidence disabled (SEC-INV-09). Native safety stop
+remains independent (SEC-INV-14). Linux audit builds abort on missing or failed required storage. Never
 select an experimental path automatically after refusal.
 
 ## Isolated IPC

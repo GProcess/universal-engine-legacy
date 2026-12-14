@@ -62,7 +62,7 @@ them on actual target environments where possible.
 | [Local System CLI](../evidence/README.md#m0-local-checks) | Local MSVC Debug and Release | Local GCC Debug and Release on Fedora 44 WSL2 |
 | Native C++ System Provider | Local Debug and Release, Windows x64 with MSVC | Local Debug and Release, Fedora 44 WSL x64 with GCC |
 | [DD004 lifecycle](runtime.md#lifecycle-and-ownership) | Local MSVC x64 Debug and Release | Local GCC x64 Debug and Release on Fedora WSL |
-| Foreground daemon and configuration | Planned for v0.1.0 | Planned for v0.1.0 |
+| Foreground daemon and configuration | Experimental host, configuration planned | Experimental host, configuration planned |
 | Local IPC and JSON-RPC profile | Experimental Named Pipe hello | Experimental Unix socket hello |
 | [DD005 registry](registry.md) and System Provider activation | Local MSVC x64 | Local GCC x64 on Fedora WSL |
 | Daemon logging-level control and graceful shutdown | Planned for v0.1.0 | Planned for v0.1.0 |
@@ -113,7 +113,7 @@ fail closed. No identity refresh, peer or endpoint assurance is claimed.
 - Linux requires matching nonzero real, effective, saved and filesystem IDs within each
   UID and GID set, zero effective, permitted, inheritable and ambient capabilities, no
   seccomp or NoNewPrivs, initial user namespace inode 4026531837 and a single NSpid matching
-  getpid. The owner approved current mount and PID scope with verified private ext4 after
+  getpid. The owner approved current mount and PID scope with verified private ext4 for audit storage after
   ordinary Fedora WSL access to PID 1 namespace handles failed. This assumes genuine procfs
   and establishes no equivalence to PID 1. Supplementary groups and undetectable confinement
   remain outside the check.
