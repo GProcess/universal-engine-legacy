@@ -4,6 +4,7 @@
 
 | Capability | Status | Available interface | CTest coverage |
 | --- | --- | --- | --- |
+| Run the experimental host | Windows and Linux x64 with Security and SystemNative, audit optional | [`universal daemon run --experimental`](guides/start.md#experimental-foreground) | `foreground_plain` with Python and audit off |
 | Connect to an experimental foreground host | Optional Windows and Linux x64 | [`universal client hello --instance ID`](guides/start.md#check-the-local-protocol) | `ipc_daemon` |
 | Check local protocol compatibility | Optional experimental Windows and Linux x64 IPC | [C++ one-shot hello](architecture/ipc.md#isolated-hello) | `ipc_native`, `ipc_protocol` |
 | Inspect the current system | Implemented with SystemNative | [`universal local system info`](guides/start.md#try-the-cli) | `cli_local_system`, `cli_output`, `cli_invalid` |

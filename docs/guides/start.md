@@ -27,10 +27,10 @@ cmake --build --preset release
 ctest --preset release --output-on-failure
 ```
 
-With Security enabled by default, expect 28 passes on compatible targets, including three
-native-only suites and a CLI test that performs a real read.
+With Security enabled by default, expect 29 passes on eligible x64 targets, plus
+`foreground_plain` when Python is available. The local CLI test performs a real read.
 AUTO checks the compiler target and pointer width. Unsupported systems or architectures
-omit the native library and three native-only suites. The CLI test checks exit 1 instead. ON requires Windows or Linux x64 and fails configure
+omit the native library and host tests. The CLI test checks exit 1 instead. ON requires Windows or Linux x64 and fails configure
 otherwise. The check excludes ARM64EC. Other spellings fail. See
 [selection logic](../../CMakeLists.txt) and [validation scope](../architecture/platforms.md).
 Omission alone establishes no other platform support.
@@ -87,18 +87,40 @@ See [verification](../evidence/local.md) for exercised toolchains.
 ## Experimental foreground
 
 Use an ordinary account on [eligible x64 hosts](../architecture/platforms.md#experimental-process-profiles).
-The optional build requires the [Audit dependency](../security/audit.md#implementation-boundary)
-and vcpkg with the repository manifest. For hello, also check the [native IPC prerequisites](../architecture/ipc.md#isolated-hello)
-including Python for tests. Keep Security and the native System Provider enabled. From
-Bash, with VCPKG_ROOT set, run
+With Security and the native System Provider enabled, the default build needs no storage,
+IPC or package restore. Run `./build/debug/universal daemon run --experimental` on Linux or
+`.\build\debug\universal.exe daemon run --experimental` on Windows. Expect a running
+diagnostic and `Durable audit unavailable.` on stderr. Stop with Ctrl+C and expect exit 0.
+Neither official operation nor protected client effects are available.
+
+For hello, check the [native IPC prerequisites](../architecture/ipc.md#isolated-hello)
+and set VCPKG_ROOT. In Bash on Linux run
 
 ```sh
-cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=OFF -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/foreground --target universal
+instance=demo
+./build/foreground/universal daemon run --experimental --instance "$instance"
 ```
 
-On Linux choose a new dedicated directory on local ext4 under your private home directory.
-Keep its instance ID stable on restart. In this example run the first two lines only once.
+In an x64 MSVC developer PowerShell on Windows run
+
+```powershell
+cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=OFF -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build/foreground --target universal
+.\build\foreground\universal.exe daemon run --experimental --instance demo
+```
+
+Wait for `Experimental hello listening.` before connecting. Omit `--instance ID` to skip
+listening. Windows durable storage remains unavailable even with the audit library enabled.
+
+### Optional Linux journal
+
+For the [storage experiment](../security/audit.md#implementation-boundary), use a fresh
+`build/foreground` directory and set `-DUNIVERSAL_AUDIT=ON`
+in the Linux configure command above. This build requires a trusted descriptor and stable
+ID on every run. Create a dedicated private directory on local ext4 and generate the ID
+once. Save the printed value separately for restart.
 
 ```sh
 mkdir -m 700 "$HOME/ue-audit"
@@ -107,28 +129,14 @@ printf '%s\n' "$instance"
 ./build/foreground/universal daemon run --experimental 3 --instance "$instance" 3<"$HOME/ue-audit"
 ```
 
-Save the printed 32 lowercase hexadecimal characters separately. Set `instance` to that value
-before the next run. Descriptor 3 is inherited from Bash. Keep unrelated files out of the
-directory. Preserve failed or incomplete journals for trusted review.
-
-On Windows use an x64 MSVC developer PowerShell with VCPKG_ROOT set.
-
-```powershell
-cmake --preset release -B build/foreground -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-cmake --build build/foreground --target universal
-.\build\foreground\universal.exe daemon run --experimental --instance demo
-```
-
-Expect an experimental running message on stderr. Windows reports durable audit unavailable
-pending NTFS qualification. Wait for `Experimental hello listening.` before connecting.
-The startup message alone does not establish a bound endpoint. Without `--instance`, the
-original commands (bare ID after descriptor on Linux, no arguments after `--experimental`
-on Windows) retain foreground-only behavior. Neither form permits protected client effects.
+Expect `Local ext4 audit active.` on successful startup. For foreground only remove the
+`--instance` flag while retaining the ID. Keep unrelated files out of the directory.
+Preserve failed or incomplete journals for trusted review. Never retry without required storage.
 
 ### Check the local protocol
 
 In a second terminal under the same ordinary account, use the same build and instance.
-On Linux set `instance` to the printed ID from the first terminal.
+On Linux set `instance` to `demo` or the printed journal ID.
 
 ```sh
 ./build/foreground/universal client hello --instance "$instance"

@@ -32,7 +32,11 @@
 - Execute approved tasks autonomously without routine questions.
 - Reuse accepted decisions and existing evidence.
 - Choose the simplest safe implementation.
-- Prioritize working vertical slices over exhaustive exploration.
+- Resume from [project state](docs/PROJECT_STATE.md). Refactor incrementally in small usable
+  slices. Integrate Runtime and Registry before simplifying them against demonstrated needs.
+- Keep experimental hosting independent of persistent audit. Defer full audit qualification
+  while keeping every operation that requires unavailable evidence closed.
+- Maintain comprehensive, structured, visual, offline documentation for people and LLMs.
 - Do not repeatedly inspect unchanged files or rerun valid checks.
 - After two unsuccessful attempts, change strategy.
 - Document and defer blocked nonessential items.

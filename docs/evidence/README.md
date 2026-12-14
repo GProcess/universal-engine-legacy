@@ -1,5 +1,40 @@
 # Evidence by revision
 
+## Host decoupling
+
+Local changes over e17c4c56e1e5d7664909a245543827ad6ffc9dc6. The requested
+a45c86fea3299d84dcd6231fb8ec422507ca51a0 has the same tree
+`e2bf371c1cc588ded33ac35ead14231b24d6a59e`. See [ADR 0011](../decisions/0011-first-release-and-implementation-strategy.md)
+and [DD006](../design/DD006.md) G5, H5, H10, H12 and H17.
+
+On ordinary Windows x64 (MSVC) and Fedora WSL x64 (GCC, ext4), configure each
+[guide preset](../guides/start.md#run-the-presets) with the three `-DUNIVERSAL_` options
+below and Security on. Use Ninja, build all and run CTest with output on failure.
+Optional builds used cached vcpkg yyjson via `CMAKE_PREFIX_PATH`. Initial Windows Debug
+optional runs failed to load the DLL. Staging matching DLLs beside executables and
+rerunning the affected configurations resolved this. All listed tests passed in each
+of Debug and Release. Sizes are Release executable bytes only, excluding DLLs and symbols.
+
+| AUDIT | IPC | SYSTEM_NATIVE | Windows tests | Linux tests | Windows bytes | Linux bytes |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| OFF | OFF | ON | 30 | 30 | 192512 | 622536 |
+| OFF | ON | ON | 33 | 33 | 223744 | 808696 |
+| ON | ON | ON | 36 | 37 | 223744 | 922752 |
+| ON | OFF | ON | 33 | 34 | 192512 | 896688 |
+| OFF | ON | OFF | 27 | 27 | 54272 | 289800 |
+
+[Process tests](../../tests/ipc/daemon.py) observed experimental startup, native stop and
+exit 0 without storage. With IPC they checked hello, rejected engine.stop, cancellation
+and restart. Audited Linux required storage and retained lifecycle records. Both audited
+Linux variants also passed `python3 -B tests/audit/foreground.py build/debug/universal`
+and its Release equivalent. Linux Debug with Security off passed 23 tests. Missing Security,
+missing native provider, `setpriv --no-new-privs` and selecting an instance without IPC
+each produced refusal and exit 1 on Linux.
+
+No new CPU, memory, latency, elevated Windows, crash durability or standalone Linux
+qualification evidence. Hosted CI, independent review and integrated revision checks remain
+pending. These checks grant no official exposure.
+
 ## Integration
 
 An independent inspection on 12 December 2026 matched each merged PR, push run, job checkout

@@ -1,6 +1,6 @@
 # Runtime specification
 
-**DD004 integrated through PR #7** · Daemon and supervision planned
+**DD004 integrated through PR #7** · Experimental host available, supervision planned
 
 [ADR 0002](../decisions/0002-initial-functional-scope.md) selects the first use case and
 [ADR 0004](../decisions/0004-runtime-and-supervision.md) records the lifecycle and supervision
@@ -327,11 +327,14 @@ reads and their final disclosure checks within visit drainage. No client stop pa
 
 ### Experimental execution
 
-The [foreground driver](../../apps/cli/daemon.cpp) starts its audit component before Registry.
+The [foreground driver](../../apps/cli/daemon.cpp) runs Registry under Runtime after native
+profile verification and Security composition. Without storage the driver waits for stop
+without a journal component, observer or reconciliation timer. Linux builds selecting audit
+start the essential journal component before Registry.
 A dedicated receiver accepts native stop while the driver waits or performs synchronous I/O.
 With [hello enabled](ipc.md#experimental-listener), native stop cancels the listener
 independently of journal maintenance. Join it before Runtime cleanup.
-Registry drains before final reconciliation. The writer survives Runtime termination to record
+With audit enabled on Linux, Registry drains before final reconciliation. The writer survives Runtime termination to record
 the actual outcome. The driver checks the original deadline again after terminal recording.
 A late or failed write can fail the host without changing the Runtime result.
 

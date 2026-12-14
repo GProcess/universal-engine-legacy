@@ -5,6 +5,8 @@ The CLI prints [local system information](guides/start.md#try-the-cli), help and
 authorize provider calls. No release is maintained. [v0.1.0](releases/v0.1.0.md) describes
 a future foreground product. [Terms and version numbers](glossary.md) explain the distinction.
 
+Resume development from [project state](PROJECT_STATE.md).
+
 ## Choose a path
 
 | Goal | Start here | Check the result |

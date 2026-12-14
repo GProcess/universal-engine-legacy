@@ -7,14 +7,18 @@ The first release remains [v0.1.0](docs/releases/v0.1.0.md) on Windows x64 and L
 The [completed foundations](#initial-work-items) include the portable contracts, native
 reads, runtime lifecycle and [in-process dispatch](docs/architecture/registry.md).
 
+**Next delivery** — Exercise one native System read through the existing secured Runtime and
+Registry in a trusted integration test. Verify refusal and shutdown alongside success before
+considering simplification. Keep the public listener limited to hello.
+
 ## Implementation phases
 
 - **M0 · Local System CLI** — Read system information with the caller's permissions using
   `universal local system info`. [Local verification](docs/evidence/README.md#m0-local-checks)
   covers the standalone command.
 - **M1 · Secure Foreground Engine** — Follow the [security sequence](#security-sequence)
-  for identity, authorization, persistent audit and trusted host integration. Add foreground
-  operation, logging controls and shutdown.
+  for identity, authorization and trusted host integration. Exercise native shutdown now.
+  Qualify audit separately before exposing protected controls.
 - **M2 · Local IPC** — Authenticate peers over Named Pipes and Unix Domain Sockets.
   Qualify framing, limits, restricted JSON-RPC, compatibility and transport security.
 - **M3 · Functional Client** — Expose authorized discovery, system reads and runtime controls
@@ -30,8 +34,9 @@ reads, runtime lifecycle and [in-process dispatch](docs/architecture/registry.md
 ```mermaid
 flowchart LR
     accTitle: Delivery sequence from local diagnostic to ongoing expansion
-    accDescr: The standalone CLI comes first. Secure foreground operation precedes local IPC and the functional client, followed by release qualification and expansion.
-    m0["M0 Local CLI"] --> m1["M1 Secure engine"] --> m2["M2 Local IPC"]
+    accDescr: The standalone CLI comes first. Experimental hosting and IPC feed the functional client. Audit qualification gates release alongside client coverage.
+    m0["M0 Local CLI"] --> m1["M1 Experimental host"] --> m2["M2 Local IPC"]
+    m1 --> audit["Required audit qualification"] --> m4
     m2 --> m3["M3 Client"] --> m4["M4 Release 0.1.0"] --> more["M5+ Expansion"]
 ```
 
@@ -66,5 +71,7 @@ requires [gate resolution](docs/security/verification.md) and separate authoriza
 | 013.3 | Persistent audit, proof, loss and recovery. Fake sinks and native storage tests without exposed controls | [Typed journal and inert admission](docs/security/audit.md#implementation-boundary) implemented under [24 decisions](docs/design/013.3.md). Qualification is incomplete. Windows persistent audit is disabled and its qualification is deferred. |
 | 013.4 | Trusted host integration, native process profile, audited controls, safety stop and lifecycle tests | [Experimental foreground](docs/guides/start.md#experimental-foreground), qualification pending |
 
-Review sequentially. Foreground daemon readiness and handlers, authenticated native IPC,
-protocol, daemon client, configuration and release qualification follow. No production exposure yet.
+The [approved sequencing revision](docs/decisions/0011-first-release-and-implementation-strategy.md)
+supersedes strict completion of 013.3 before experimental 013.4 and M2 work. Foreground
+startup and version exchange can proceed together without storage. Full audit qualification
+is deferred. Client handlers, configuration and release qualification remain open.

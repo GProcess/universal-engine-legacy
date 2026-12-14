@@ -12,6 +12,7 @@ import tempfile
 
 exe = Path(sys.argv[1]).resolve()
 windows = os.name == "nt"
+audited = not windows and "--audit" in sys.argv
 instance = secrets.token_hex(16)
 client = [exe, "client", "hello"]
 daemon = [exe, "daemon", "run"]
@@ -40,17 +41,41 @@ def peer():
 
 
 elevated = windows and ctypes.windll.shell32.IsUserAnAdmin()
-if windows and not elevated and len(sys.argv) == 2:
+if windows and not elevated and "isolated" not in sys.argv:
     # Contain the console event in a private console shared only with this test's children.
     startup = subprocess.STARTUPINFO()
     startup.dwFlags = subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    sys.exit(subprocess.call([sys.executable, "-B", __file__, exe, "isolated"],
+    sys.exit(subprocess.call([sys.executable, "-B", __file__, *sys.argv[1:], "isolated"],
                              creationflags=subprocess.CREATE_NEW_CONSOLE,
                              startupinfo=startup, timeout=35,
                              stdout=sys.stdout, stderr=sys.stderr))
 
 call(daemon, 1)
+if "--plain" in sys.argv:
+    args = [*daemon, "--experimental"]
+    call([*args, "3", instance], 1)
+    if elevated or (not windows and os.getuid() == 0):
+        call(args, 1)
+    else:
+        if windows:
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+        with subprocess.Popen(args, stderr=subprocess.PIPE) as host:
+            try:
+                assert b"Experimental foreground running. Durable audit unavailable." in host.stderr.readline()
+                if windows:
+                    assert ctypes.windll.kernel32.GenerateConsoleCtrlEvent(0, 0)
+                else:
+                    host.send_signal(signal.SIGINT)
+                assert host.wait(timeout=5) == 0, host.stderr.read()
+                assert b"Experimental foreground stopped" in host.stderr.read()
+            finally:
+                if host.poll() is None:
+                    host.kill()
+    sys.exit(0)
+
+if audited:
+    call([*daemon, "--experimental"], 1)
 call(client, 2)
 call([*client, "--instance", "../bad"], 1)
 hello = [*client, "--instance", instance]
@@ -65,7 +90,7 @@ if windows:
 with tempfile.TemporaryDirectory(dir=".") as root:
     args = [*daemon, "--experimental"]
     options = {}
-    if not windows:
+    if audited:
         fd = os.open(root, os.O_DIRECTORY)
         args.append(str(fd))
         options["pass_fds"] = (fd,)
@@ -76,10 +101,10 @@ with tempfile.TemporaryDirectory(dir=".") as root:
             try:
                 line = host.stderr.readline()
                 assert b"Experimental foreground running" in line, line
-                assert (b"Durable audit unavailable" if windows else b"ext4 audit active") in line
+                assert (b"Durable audit unavailable" if not audited else b"ext4 audit active") in line
                 assert host.stderr.readline().strip() == b"Experimental hello listening."
                 call([*client, "--instance", secrets.token_hex(16)], 1)
-                if windows:
+                if not audited:
                     call(args, 1)
                 else:
                     with tempfile.TemporaryDirectory(dir=".") as other:
@@ -125,7 +150,7 @@ with tempfile.TemporaryDirectory(dir=".") as root:
                 if host.poll() is None:
                     host.kill()
         call(hello, 1)
-    if not windows:
+    if audited:
         os.close(fd)
         records = [json.loads(line) for path in Path(root).iterdir()
                    for line in path.read_text().splitlines()]

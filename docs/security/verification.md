@@ -107,4 +107,7 @@ The owner approved [experimental profiles](../architecture/platforms.md#experime
 zero degraded client operations, synchronous writes independent of stop reception and actual
 effects under joint admission with deferred callbacks. Existing caps apply. See
 [local checks](../evidence/README.md#foreground-checks). Official qualification, native
-peer authentication and protocol acknowledgment remain open.
+peer qualification and protocol acknowledgment remain open. The
+[host checks](../evidence/README.md#host-decoupling) cover the optional storage boundary.
+Verify plain startup only in eligible profiles, reject missing required descriptors in audited
+Linux builds and keep unsupported client operations closed in both modes.

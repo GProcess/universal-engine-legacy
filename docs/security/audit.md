@@ -238,11 +238,15 @@ Registry visit. Compare the same association, registry, exact bounded binding, a
 and health generation. Hold Registry → Security → Audit admission → Runtime in that order.
 There is no writer wait, allocation, policy callback or storage access at commitment.
 A stop or invalidation after admission preserves the actual outcome. The original inert tests remain. [Control tests](../evidence/README.md#foreground-checks)
-also exercise actual Runtime changes with simulated authority. The Linux foreground host
+also exercise actual Runtime changes with simulated authority. The Linux foreground host built with `UNIVERSAL_AUDIT=ON`
 records policy load, startup and terminal state, schedules reconciliation by oldest expiry
 and connects quarantine after isolation. The optional [version exchange](../architecture/ipc.md#experimental-listener)
 does not enter protected admission or produce client operation records. Required lifecycle
 records, storage checks and failure handling still apply.
+
+The [sequencing revision](../decisions/0011-first-release-and-implementation-strategy.md)
+permits experimental startup without a journal on both targets. No synthetic receipt replaces
+required proof. The following storage requirements apply when Linux audit is selected.
 
 On Linux pass a trusted directory descriptor for a dedicated 0700 directory on local ext4.
 Require the effective owner, 0600 regular files, single links, stable identity, canonical

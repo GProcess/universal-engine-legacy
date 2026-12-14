@@ -162,9 +162,11 @@ See [trust limits](../security/threat-model.md#isolated-ipc) and [checks](../evi
 ## Experimental listener
 
 M2.2 adds [explicit instance selection](../guides/start.md#experimental-foreground)
-to the experimental host. Linux binds the same 32 lowercase hexadecimal ID used for
-the required ext4 journal. Windows uses the IPC instance syntax and keeps durable storage
-disabled. Plain daemon startup remains unavailable. No provider or Runtime method, client
+to the experimental host. Both platforms use the IPC instance syntax without storage.
+Linux builds selecting audit bind the same 32 lowercase hexadecimal ID used for the required
+ext4 journal. With persistent audit disabled, both platforms support
+`universal daemon run --experimental`. Official startup via `universal daemon run` is refused.
+No provider or Runtime method, client
 grant, official health signal or readiness assertion crosses this channel.
 
 After Runtime startup and required journal recording, the driver runs

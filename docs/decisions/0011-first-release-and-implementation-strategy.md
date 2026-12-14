@@ -15,4 +15,14 @@ This scope exercises the core, platform, security, and communication boundaries 
 future subsystems. The [v0.1.0 release specification](../releases/v0.1.0.md) defines scope and
 readiness. The [roadmap](../../ROADMAP.md) defines implementation phases and the
 [contribution guide](../../CONTRIBUTING.md#development-strategy) defines review and integration.
+### Approved sequencing revision
+
+Refactor the existing repository progressively. Integrate Runtime and Registry in small usable
+slices before simplifying either on evidence. Under [DD006 H17](../design/DD006.md#dd006-h17),
+supersede the requirement to finish persistent audit qualification before experimental hosting
+and the former Linux requirement to supply storage for every experimental run. A build selecting
+Linux audit still requires it. This keeps integration testable while storage qualification is
+incomplete. [G5](../design/DD006.md#dd006-g5) and required pre-effect proof remain binding for
+official operation. No release capabilities were added.
+
 This refines [ADR 0002](0002-initial-functional-scope.md) and [ADR 0004](0004-runtime-and-supervision.md).

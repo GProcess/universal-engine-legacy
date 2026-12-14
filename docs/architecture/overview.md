@@ -16,7 +16,8 @@ Optional [Audit](../security/audit.md#implementation-boundary) has a private yyj
 and no link to Core, Registry, Security or Runtime. With Security enabled, a separate internal
 [coordinator](../../src/audit/coordinator.cpp) joins a secured visit, journal proof and the
 actual Runtime transition. The [foreground CLI](../guides/start.md#experimental-foreground)
-combines those optional components with SystemRegistry and SystemNative. No optional library
+requires Security, SystemRegistry and SystemNative. IPC and persistent audit are independent
+build choices. Only Linux with audit enabled links the coordinator into the executable. No optional library
 enters Core. Client authentication and production grants remain planned.
 The [capability catalog](../capabilities.md) records implementation status,
 identifiers, and verified platform coverage.

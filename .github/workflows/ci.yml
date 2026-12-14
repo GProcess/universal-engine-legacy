@@ -47,14 +47,17 @@ jobs:
           path: .vcpkg
           fetch-depth: 0
           persist-credentials: false
-      - name: Build Audit on Linux with native ext4 fixtures
+      - name: Test IPC without audit and build Audit on Linux with native ext4 fixtures
         if: runner.os == 'Linux'
         run: |
           test "$(findmnt -no FSTYPE -T "$GITHUB_WORKSPACE")" = ext4
           "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=OFF -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake --build --preset ${{ matrix.preset }} --target universal
+          ctest --preset ${{ matrix.preset }} --no-tests=error -R "^ipc_daemon$"
           cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
           cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests ipc_probe ipc_protocol
-      - name: Build Audit on Windows without persistent storage
+      - name: Test IPC without audit and build Audit on Windows without persistent storage
         if: runner.os == 'Windows'
         shell: cmd
         run: |
@@ -62,6 +65,9 @@ jobs:
           call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           set "VCPKG_ROOT=%GITHUB_WORKSPACE%\.vcpkg"
           call "%GITHUB_WORKSPACE%\.vcpkg\bootstrap-vcpkg.bat" -disableMetrics || exit /b 1
+          cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=OFF -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
+          cmake --build --preset ${{ matrix.preset }} --target universal || exit /b 1
+          ctest --preset ${{ matrix.preset }} --no-tests=error -R "^ipc_daemon$" || exit /b 1
           cmake --preset ${{ matrix.preset }} -DUNIVERSAL_AUDIT=ON -DUNIVERSAL_IPC=ON "-DCMAKE_TOOLCHAIN_FILE=%GITHUB_WORKSPACE%\.vcpkg\scripts\buildsystems\vcpkg.cmake" || exit /b 1
           cmake --build --preset ${{ matrix.preset }} --target universal audit_admission audit_stack universal_audit_tests ipc_probe ipc_protocol || exit /b 1
       - name: Exercise experimental foreground lifecycle on ext4
