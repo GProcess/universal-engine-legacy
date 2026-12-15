@@ -38,6 +38,15 @@ proposals below would remain optional and independent of the minimal Core.
 | Science, mathematics, engineering, and simulation | Adapters for specialist computation or simulation tools | Units, numeric fidelity, reproducibility, licensing |
 | Business, finance, education, healthcare, industrial, and administrative integrations | Domain connectors for authorized data exchange or workflow assistance | Applicable rules, sensitive data, auditability, safety |
 
+## Cross-domain architecture
+
+The [universal architecture vision](universal-architecture.md) defines a direction for
+extensible knowledge models, capability composition, universal interaction and optional
+intelligence. Potential interfaces include generated forms, dashboards, specialized editors,
+multimodal interaction and visual programming. Potential knowledge integrations include
+object-based PKM, semantic graphs, provenance, temporal information and formal reasoning.
+New domains remain open; the Atlas is not a finite capability inventory.
+
 ## Extending the Atlas
 
 Add new or user-defined domains where useful. Record the opportunity, possible integration

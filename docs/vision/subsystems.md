@@ -6,20 +6,24 @@
 dedicated design tracks and common contracts. The [v0.1.0 scope](../releases/v0.1.0.md) defines
 what the first usable release needs. The relationships and examples here are illustrative.
 
+[ADR 0012](../decisions/0012-universal-composable-architecture.md) and the
+[universal architecture vision](universal-architecture.md) unify these tracks without requiring
+a common implementation, storage engine, renderer or AI runtime.
+
 ## Dedicated design tracks
 
 | Track | Questions and opportunities |
 | --- | --- |
-| Core Engine | Capability, resource, lifecycle, error, and consistency contracts |
+| Core Engine | Capability, resource, lifecycle, error, consistency, semantic modeling and introspection contracts |
 | Communication | Local interfaces, remote protocols, and distributed coordination |
 | Security and Trust | Identity, authorization, privacy, integrity, and policy |
 | System Integration | Native platform capabilities, devices, and external adapters |
-| User Interfaces and Experience | Accessible interfaces and workflows across interaction models |
+| User Interfaces and Experience | Independent clients, accessible declarative, generated, custom and multimodal interfaces and workflows |
 | Gaming and Game Development | Game runtime, authoring tools, multiplayer and player protection |
 | Programming and Execution | Language, tooling, program isolation, virtual machines, and emulation |
 | Orchestration | Plans, reconciliation, recovery, workflows, and physical safety |
 | Artificial Intelligence | Optional assistance, analysis, planning, and controlled autonomy |
-| Data and Knowledge | Resource relationships, inventory, provenance, portability, and retention |
+| Data and Knowledge | Resource relationships, contextual knowledge, ontologies, inventory, provenance, temporal semantics, portability, and retention |
 | Observability | Diagnostics, metrics, tracing, health, and profiling |
 | Distribution and Ecosystem | Artifacts, extension sources, publisher trust, and compatibility |
 | Universal Capability Atlas | Prospective domains, constraints, and integration opportunities |
@@ -80,7 +84,7 @@ runtime, and emulator are open. LLVM, MLIR, and QEMU are illustrative research r
 
 ## Orchestration, resources, and data
 
-Support imperative and declarative operations. Add desired-state reconciliation when needed.
+Support imperative and declarative operations. Explore reusable composition of capabilities with explicit contracts and per-effect authorization. Add desired-state reconciliation when needed.
 Expose structured, inspectable execution plans. Offer dry-run only where meaningful guarantees
 can be documented, including limits on simulation. Use transactions where supported, explicit
 compensation where feasible, and checkpoints and resumable workflows where contracts can define

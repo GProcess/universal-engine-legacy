@@ -15,6 +15,18 @@
   system contracts. **v0.1.0** names the [planned release](releases/v0.1.0.md).
   Integration into main records a source revision. Support requires separate qualification.
 
+## Long-term architecture
+
+- **Universal composable architecture** is the [long-term direction](vision/universal-architecture.md)
+  for open-ended modeling, execution, interaction and integration.
+- **Metamodel** describes model elements such as types, relations and contracts. **Reflexivity**
+  allows the system to describe elements of its own model without conferring authority.
+- **Composed capability** is a reusable operation built from compatible capabilities, with
+  explicitly defined effects and guarantees.
+- **Generative UI** means contextual interface generation, including deterministic generation
+  from contracts and optional AI-assisted generation. It is not a requirement for AI or a
+  dependency of the minimal Core.
+
 ## Local security
 
 A **principal** identifies a subject within an authority domain. A **context** binds
