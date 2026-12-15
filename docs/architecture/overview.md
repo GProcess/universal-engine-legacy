@@ -41,6 +41,14 @@ contract requirements.
 | Long-term directions | [ADR 0010](../decisions/0010-long-term-architectural-directions.md) | [Subsystem tracks](../vision/subsystems.md) and [Universal Capability Atlas](../vision/capability-atlas.md) |
 | First release and implementation strategy | [ADR 0011](../decisions/0011-first-release-and-implementation-strategy.md) | [v0.1.0 scope and qualification](../releases/v0.1.0.md) and [roadmap](../../ROADMAP.md#implementation-phases) |
 
+## Universal architecture direction
+
+[ADR 0012](../decisions/0012-universal-composable-architecture.md) refines the long-term
+direction: an extensible semantic model, composable capabilities and an independent interface
+ecosystem, with interchangeable knowledge and intelligence providers. See the
+[logical architecture and boundaries](../vision/universal-architecture.md). These directions
+do not expand the initial release or replace native typed contracts.
+
 ## Runtime and interfaces
 
 **Target architecture.** Local clients reach the runtime through authenticated IPC. The runtime
@@ -82,7 +90,7 @@ flowchart LR
 - **Providers.** Combine native implementations and adapters for existing software, services, and
   hardware. Follow platform restrictions, permissions, licenses, and hardware limits.
 - **Clients.** Design headless-first and API-first. The CLI and local API are the initial
-  interfaces. Graphical interface technology remains undecided.
+  interfaces. Future independent clients may use declarative and generated interfaces, including optional AI assistance. Graphical interface technology remains undecided.
 
 Develop on Windows first and validate portable features progressively on Linux. See the
 [platform specification](platforms.md#support-and-validation) for current evidence, first release

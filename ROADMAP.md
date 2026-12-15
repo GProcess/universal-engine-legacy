@@ -35,6 +35,12 @@ flowchart LR
     m2 --> m3["M3 Client"] --> m4["M4 Release 0.1.0"] --> more["M5+ Expansion"]
 ```
 
+The [universal composable architecture](docs/vision/universal-architecture.md) provides the
+long-term direction for M5+ exploration: semantic modeling, reusable capability composition,
+independent universal clients, knowledge and optional intelligence integrations. It does not
+change M0–M4 or the security sequence. Define and approve concrete contracts before scheduling
+implementation.
+
 ## Initial work items
 
 | Task | Scope | Status |

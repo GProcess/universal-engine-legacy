@@ -8,6 +8,11 @@ The engine aims to support an open-ended range of computing domains, software, d
 and capabilities. It will add native capabilities and integrate existing software, services, and
 hardware where they meet the need, within platform, permission, licensing, and hardware limits.
 
+The [universal architecture vision](docs/vision/universal-architecture.md) connects knowledge,
+composable execution, independent interfaces and optional intelligence through common contracts.
+Its goal is open-ended extensibility, not native implementation of every operation or dependency
+on a particular knowledge application, model runtime or renderer.
+
 Run `universal local system info` on Windows or Linux x64 to inspect the current environment,
 including its hostname. See the [CLI guide](docs/guides/start.md#try-the-cli) for exit codes
 and optional fields. The portable

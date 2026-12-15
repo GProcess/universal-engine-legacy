@@ -1,6 +1,8 @@
 {
   "version": 1,
   "nodes": [
+    {"id":"ADR0012","kind":"adr","title":"ADR 0012 Universal composable architecture","target":"docs/decisions/0012-universal-composable-architecture.md","decision":"accepted","refines":["ADR0010"],"related_to":["ADR0001","ADR0009","ADR0011","universal-architecture"]},
+    {"id":"universal-architecture","kind":"document","title":"Universal composable architecture","target":"docs/vision/universal-architecture.md","related_to":["ADR0012","overview","subsystems","capability-atlas","ROADMAP","docs-README","glossary","DOC001-C2"]},
     {"id":"daemon-hello-local","kind":"evidence","title":"Experimental CLI hello checks","target":"docs/evidence/README.md#daemon-hello-checks","scope":"Windows and Fedora WSL2 Debug CLI hello and cancellation","provenance":"Working tree based on 14ea5df53e585ec1605d1868b8729e9fdd33dfe1","related_to":["DOC001-C2","DOC001-E3","DOC001-G1","DD006-B7","DD006-G12","DD006-G13","DD006-H12","capabilities","start","ipc"]},
     {"id":"ipc_daemon","kind":"test","title":"Foreground CLI hello","target":"tests/ipc/daemon.py","evidence":["daemon-hello-local"]},
     {"id":"ipc-local","kind":"evidence","title":"Isolated IPC checks","target":"docs/evidence/README.md#ipc-checks","scope":"Windows and Fedora WSL2 Debug hello only","provenance":"Working tree based on f32d8a5f2b7d46cd8f1868768f6c0353c1c02e3a","related_to":["DOC001-G1","DOC001-C2","AGENTS","capabilities","DD006-B2","DD006-B5","DD006-B6","DD006-B9","DD006-H8","DD006-H12"]},

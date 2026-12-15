@@ -14,3 +14,4 @@ boundaries. Track prospective integration domains in the Universal Capability At
 Separate design tracks keep long-term investigation compatible with delivering useful increments.
 See [subsystem directions](../vision/subsystems.md) and the [Capability Atlas](../vision/capability-atlas.md).
 [ADR 0011](0011-first-release-and-implementation-strategy.md) sets the first release boundary.
+[ADR 0012](0012-universal-composable-architecture.md) records the additive universal architecture direction.

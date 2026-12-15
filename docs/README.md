@@ -17,6 +17,13 @@ a future foreground product. [Terms and version numbers](glossary.md) explain th
 | Review architecture or contribute | [Architecture](architecture/overview.md), [design records](design/README.md), [roadmap](../ROADMAP.md) | [Evidence](evidence/README.md) and [contribution workflow](../CONTRIBUTING.md) |
 | Trace an ID, change or failing test with local tools | [Index and commands](metadata/README.md) | [Validation tests](../tools/docs/test_validate.py) and [agent workflow](../AGENTS.md) |
 
+## Long-term vision
+
+Read the [universal composable architecture](vision/universal-architecture.md) and
+[ADR 0012](decisions/0012-universal-composable-architecture.md) for the common model,
+capability composition, independent interface ecosystem, knowledge and optional intelligence.
+These are long-term directions, distinct from current support and first-release requirements.
+
 ## Find a subsystem
 
 Follow [errors](architecture/core-contracts.md#errors-and-diagnostics),
